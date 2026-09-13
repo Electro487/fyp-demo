@@ -15,6 +15,10 @@ __pycache__/
 # YOLO model weights downloaded dynamically
 *.pt
 
+# Generated reports & documentation PDFs
+*.pdf
+docs/
+
 # OS files
 .DS_Store
 Thumbs.db
