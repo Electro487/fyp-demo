@@ -22,6 +22,11 @@ DEFAULTS = {
         "item_conf": 0.25,
         "item_classes": ["backpack", "handbag", "suitcase"],
     },
+    # Video sources, tried in order. A phone running IP Webcam: http://PHONE_IP:8080/video
+    # An integer is a local webcam (0 = laptop camera), used as the last fallback.
+    "stream": {
+        "urls": [],
+    },
 }
 
 

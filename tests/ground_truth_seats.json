@@ -1,0 +1,78 @@
+{
+ "_about": [
+  "True state of every seat in the test images, labelled by eye with config/calibration.ai_test.json drawn on top.",
+  "AI image: 25 OCCUPIED, 2 ITEM (bags on L3-4 and R4-4), 5 VACANT (R1-4, R2-2, R3-1, R3-3, R4-1).",
+  "R1-4 lies outside the picture, so it is labelled VACANT (nothing visible there).",
+  "The two people on bench R3 and the two on R4 sit between seat positions in this AI picture; they are labelled with the seat their body is closest to."
+ ],
+ "images": {
+  "aeb6d06a-8bd5-427e-ae50-4d2545d0aa70.png": {
+   "calibration": "config/calibration.ai_test.json",
+   "seats": {
+    "L1-1": "OCCUPIED",
+    "L1-2": "OCCUPIED",
+    "L1-3": "OCCUPIED",
+    "L1-4": "OCCUPIED",
+    "L2-1": "OCCUPIED",
+    "L2-2": "OCCUPIED",
+    "L2-3": "OCCUPIED",
+    "L2-4": "OCCUPIED",
+    "L3-1": "OCCUPIED",
+    "L3-2": "OCCUPIED",
+    "L3-3": "OCCUPIED",
+    "L3-4": "ITEM",
+    "L4-1": "OCCUPIED",
+    "L4-2": "OCCUPIED",
+    "L4-3": "OCCUPIED",
+    "L4-4": "OCCUPIED",
+    "R1-1": "OCCUPIED",
+    "R1-2": "OCCUPIED",
+    "R1-3": "OCCUPIED",
+    "R1-4": "VACANT",
+    "R2-1": "OCCUPIED",
+    "R2-2": "VACANT",
+    "R2-3": "OCCUPIED",
+    "R2-4": "OCCUPIED",
+    "R3-1": "VACANT",
+    "R3-2": "OCCUPIED",
+    "R3-3": "VACANT",
+    "R3-4": "OCCUPIED",
+    "R4-1": "VACANT",
+    "R4-2": "OCCUPIED",
+    "R4-3": "OCCUPIED",
+    "R4-4": "ITEM"
+   },
+   "person_seat": {
+    "0": "L4-1",
+    "1": "L4-2",
+    "2": "L4-3",
+    "3": "L4-4",
+    "4": "R4-2",
+    "5": "R4-3",
+    "6": "L3-1",
+    "7": "L3-2",
+    "8": "L3-3",
+    "9": "R3-2",
+    "10": "R3-4",
+    "11": "L2-1",
+    "12": "L2-2",
+    "13": "L2-3",
+    "14": "L2-4",
+    "15": "R2-1",
+    "16": "R2-3",
+    "17": "R2-4",
+    "18": "L1-1",
+    "19": "L1-2",
+    "20": "L1-3",
+    "21": "L1-4",
+    "22": "R1-1",
+    "23": "R1-2",
+    "24": "R1-3"
+   },
+   "bag_seat": {
+    "A": "L3-4",
+    "B": "R4-4"
+   }
+  }
+ }
+}
