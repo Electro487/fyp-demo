@@ -1,0 +1,180 @@
+{
+ "fps": 10,
+ "frames": 1260,
+ "duration_s": 126.0,
+ "about": "Simulated clip made by tools/make_sim_sequence.py from the AI class photo.",
+ "start": {
+  "L1-1": "OCCUPIED",
+  "L1-2": "VACANT",
+  "L1-3": "OCCUPIED",
+  "L1-4": "VACANT",
+  "L2-1": "OCCUPIED",
+  "L2-2": "VACANT",
+  "L2-3": "OCCUPIED",
+  "L2-4": "OCCUPIED",
+  "L3-1": "OCCUPIED",
+  "L3-2": "VACANT",
+  "L3-3": "OCCUPIED",
+  "L3-4": "ITEM",
+  "L4-1": "OCCUPIED",
+  "L4-2": "VACANT",
+  "L4-3": "OCCUPIED",
+  "L4-4": "OCCUPIED",
+  "R1-1": "OCCUPIED",
+  "R1-2": "VACANT",
+  "R1-3": "OCCUPIED",
+  "R1-4": "VACANT",
+  "R2-1": "OCCUPIED",
+  "R2-2": "VACANT",
+  "R2-3": "VACANT",
+  "R2-4": "VACANT",
+  "R3-1": "VACANT",
+  "R3-2": "VACANT",
+  "R3-3": "VACANT",
+  "R3-4": "VACANT",
+  "R4-1": "VACANT",
+  "R4-2": "VACANT",
+  "R4-3": "VACANT",
+  "R4-4": "VACANT"
+ },
+ "transitions": [
+  {
+   "t": 5.0,
+   "seat": "L4-2",
+   "from": "VACANT",
+   "to": "OCCUPIED"
+  },
+  {
+   "t": 7.0,
+   "seat": "L1-2",
+   "from": "VACANT",
+   "to": "OCCUPIED"
+  },
+  {
+   "t": 9.0,
+   "seat": "R3-2",
+   "from": "VACANT",
+   "to": "OCCUPIED"
+  },
+  {
+   "t": 11.0,
+   "seat": "R2-3",
+   "from": "VACANT",
+   "to": "OCCUPIED"
+  },
+  {
+   "t": 11.0,
+   "seat": "R4-2",
+   "from": "VACANT",
+   "to": "OCCUPIED"
+  },
+  {
+   "t": 16.0,
+   "seat": "L2-3",
+   "from": "OCCUPIED",
+   "to": "VACANT"
+  },
+  {
+   "t": 18.0,
+   "seat": "L4-1",
+   "from": "OCCUPIED",
+   "to": "VACANT"
+  },
+  {
+   "t": 48.0,
+   "seat": "R2-1",
+   "from": "OCCUPIED",
+   "to": "ITEM"
+  },
+  {
+   "t": 58.0,
+   "seat": "L1-4",
+   "from": "VACANT",
+   "to": "OCCUPIED"
+  },
+  {
+   "t": 60.0,
+   "seat": "R4-3",
+   "from": "VACANT",
+   "to": "OCCUPIED"
+  },
+  {
+   "t": 62.0,
+   "seat": "L3-3",
+   "from": "OCCUPIED",
+   "to": "VACANT"
+  },
+  {
+   "t": 82.0,
+   "seat": "L2-2",
+   "from": "VACANT",
+   "to": "OCCUPIED"
+  },
+  {
+   "t": 84.0,
+   "seat": "R1-1",
+   "from": "OCCUPIED",
+   "to": "VACANT"
+  },
+  {
+   "t": 88.0,
+   "seat": "R4-4",
+   "from": "VACANT",
+   "to": "ITEM"
+  },
+  {
+   "t": 90.0,
+   "seat": "L3-4",
+   "from": "ITEM",
+   "to": "VACANT"
+  },
+  {
+   "t": 96.0,
+   "seat": "R2-1",
+   "from": "ITEM",
+   "to": "OCCUPIED"
+  }
+ ],
+ "segments": [
+  {
+   "name": "walker",
+   "from": 22.0,
+   "to": 31.0
+  },
+  {
+   "name": "stander",
+   "from": 34.0,
+   "to": 46.0
+  },
+  {
+   "name": "walker",
+   "from": 100.0,
+   "to": 107.0
+  },
+  {
+   "name": "hard_case_standing_at_seat",
+   "from": 112.0,
+   "to": 124.0,
+   "seat": "L2-3"
+  },
+  {
+   "name": "dark",
+   "from": 56.0,
+   "to": 68.0
+  },
+  {
+   "name": "after_camera_bump",
+   "from": 76.0,
+   "to": 126.0
+  }
+ ],
+ "camera_bump": {
+  "at": 76.0,
+  "move": {
+   "pan": 1.2,
+   "roll": 0.8,
+   "dx": 8,
+   "dy": -5
+  }
+ }
+}

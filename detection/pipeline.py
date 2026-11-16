@@ -107,13 +107,19 @@ class SeatPipeline:
               "items": round((t3 - t2) * 1000, 1), "total": round((t3 - t0) * 1000, 1)}
         return persons, infos, items, present, item_seats, ms
 
-    def process(self, frame, t: float | None = None) -> FrameResult:
-        """Video / stream: feed frames in time order. t is in seconds (default: the clock)."""
+    def process(self, frame, t: float | None = None, hold: bool = False) -> FrameResult:
+        """Video / stream: feed frames in time order. t is in seconds (default: the clock).
+
+        hold=True: the seat layout cannot be trusted right now (camera just moved).
+        People are still detected, but no seat state changes on this frame.
+        """
         t = time.monotonic() if t is None else float(t)
         every = self.settings.get("logic", {}).get("item_every_s", 1.0)
-        run_items = self._last_item_t is None or t - self._last_item_t >= every
+        run_items = (self._last_item_t is None or t - self._last_item_t >= every) and not hold
         persons, infos, items, present, item_seats, ms = self._observe(frame, t, run_items, use_motion=True)
         item_obs = None if item_seats is None else {s: True for s in item_seats}
+        if hold:
+            present, item_obs = {s: None for s in present}, None
         changes = self.states.update(t, present, item_obs)
         return FrameResult(t, persons, infos, items, present, item_seats, self.states.snapshot(), changes, ms)
 

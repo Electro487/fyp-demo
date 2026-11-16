@@ -166,8 +166,10 @@ def standing_person_sprite(height_px: int, index: int = 0):
     if not cache.exists():
         img = cv2.imread(str(ASSETS / "bus.jpg"))
         res = YOLO(resolve_weights(SEG_MODEL)).predict(img, imgsz=1280, conf=0.4, retina_masks=True, verbose=False)[0]
+        # whole people only: skip anyone cut off by the picture edge (too narrow for their height)
         people = [(float((b[3] - b[1])), i) for i, (b, c) in enumerate(zip(res.boxes.xyxy.cpu().numpy(),
-                                                                         res.boxes.cls.cpu().numpy())) if int(c) == 0]
+                                                                         res.boxes.cls.cpu().numpy()))
+                  if int(c) == 0 and (b[2] - b[0]) >= 0.28 * (b[3] - b[1])]
         people.sort(reverse=True)
         i = people[index][1]
         x1, y1, x2, y2 = [int(v) for v in res.boxes.xyxy[i].cpu().numpy()]

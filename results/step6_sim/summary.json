@@ -1,0 +1,248 @@
+{
+ "name": "step6_sim",
+ "video": "sim.mp4",
+ "processed_fps": 10.0,
+ "frames_processed": 1260,
+ "ms_per_frame_median": 33.9,
+ "logic": {
+  "occupy_after_s": 2.0,
+  "vacate_after_s": 4.0,
+  "vacate_extra_per_row_s": 0.5,
+  "item_after_s": 5.0,
+  "item_clear_s": 5.0,
+  "item_every_s": 1.0
+ },
+ "align": {
+  "state": "corrected",
+  "corrections": 1,
+  "frames_held": 63,
+  "log": [
+   [
+    78.0,
+    "[align] camera moved by 33 px on average: seat layout corrected"
+   ]
+  ]
+ },
+ "true_changes": 16,
+ "true_changes_missed": 0,
+ "delay_by_kind": {
+  "bag appears": {
+   "count": 1,
+   "missed": 0,
+   "median_s": 4.1,
+   "max_s": 4.1
+  },
+  "bag removed": {
+   "count": 1,
+   "missed": 0,
+   "median_s": 5.1,
+   "max_s": 5.1
+  },
+  "person arrives": {
+   "count": 8,
+   "missed": 0,
+   "median_s": 2.0,
+   "max_s": 2.1
+  },
+  "person arrives (bag was there)": {
+   "count": 1,
+   "missed": 0,
+   "median_s": 1.9,
+   "max_s": 1.9
+  },
+  "person leaves": {
+   "count": 4,
+   "missed": 0,
+   "median_s": 4.9,
+   "max_s": 5.6
+  },
+  "person leaves, bag stays": {
+   "count": 1,
+   "missed": 0,
+   "median_s": 4.6,
+   "max_s": 4.6
+  }
+ },
+ "accuracy_outside_grace": {
+  "after camera bump": {
+   "seat_seconds_checked": 967.0,
+   "right": 0.9979
+  },
+  "all": {
+   "seat_seconds_checked": 3532.5,
+   "right": 0.9994
+  },
+  "dark": {
+   "seat_seconds_checked": 372.0,
+   "right": 1.0
+  },
+  "hard case": {
+   "seat_seconds_checked": 384.0,
+   "right": 0.9737
+  },
+  "normal": {
+   "seat_seconds_checked": 1300.0,
+   "right": 1.0
+  },
+  "row 1": {
+   "seat_seconds_checked": 889.0,
+   "right": 1.0
+  },
+  "row 2": {
+   "seat_seconds_checked": 880.0,
+   "right": 1.0
+  },
+  "row 3": {
+   "seat_seconds_checked": 883.0,
+   "right": 0.9977
+  },
+  "row 4": {
+   "seat_seconds_checked": 880.5,
+   "right": 1.0
+  },
+  "stander": {
+   "seat_seconds_checked": 384.0,
+   "right": 1.0
+  },
+  "walker": {
+   "seat_seconds_checked": 509.5,
+   "right": 1.0
+  }
+ },
+ "reported_changes": 31,
+ "wrong_changes_main": [],
+ "wrong_changes_hard_case": [
+  {
+   "t": 113.9,
+   "seat": "L3-3",
+   "to": "OCCUPIED",
+   "truth": "VACANT",
+   "during": "hard case"
+  }
+ ],
+ "wrong_spans": [
+  {
+   "seat": "L3-3",
+   "truth": "VACANT",
+   "reported": "OCCUPIED",
+   "from": 113.9,
+   "to": 125.9,
+   "during": "hard case",
+   "seconds": 12.1
+  }
+ ],
+ "delays": [
+  {
+   "t": 5.0,
+   "seat": "L4-2",
+   "what": "person arrives",
+   "delay_s": 1.9,
+   "during": "normal"
+  },
+  {
+   "t": 7.0,
+   "seat": "L1-2",
+   "what": "person arrives",
+   "delay_s": 2.1,
+   "during": "normal"
+  },
+  {
+   "t": 9.0,
+   "seat": "R3-2",
+   "what": "person arrives",
+   "delay_s": 2.0,
+   "during": "normal"
+  },
+  {
+   "t": 11.0,
+   "seat": "R2-3",
+   "what": "person arrives",
+   "delay_s": 2.0,
+   "during": "normal"
+  },
+  {
+   "t": 11.0,
+   "seat": "R4-2",
+   "what": "person arrives",
+   "delay_s": 2.0,
+   "during": "normal"
+  },
+  {
+   "t": 16.0,
+   "seat": "L2-3",
+   "what": "person leaves",
+   "delay_s": 4.6,
+   "during": "normal"
+  },
+  {
+   "t": 18.0,
+   "seat": "L4-1",
+   "what": "person leaves",
+   "delay_s": 5.6,
+   "during": "normal"
+  },
+  {
+   "t": 48.0,
+   "seat": "R2-1",
+   "what": "person leaves, bag stays",
+   "delay_s": 4.6,
+   "during": "normal"
+  },
+  {
+   "t": 58.0,
+   "seat": "L1-4",
+   "what": "person arrives",
+   "delay_s": 2.0,
+   "during": "dark"
+  },
+  {
+   "t": 60.0,
+   "seat": "R4-3",
+   "what": "person arrives",
+   "delay_s": 1.9,
+   "during": "dark"
+  },
+  {
+   "t": 62.0,
+   "seat": "L3-3",
+   "what": "person leaves",
+   "delay_s": 5.2,
+   "during": "dark"
+  },
+  {
+   "t": 82.0,
+   "seat": "L2-2",
+   "what": "person arrives",
+   "delay_s": 2.0,
+   "during": "after camera bump"
+  },
+  {
+   "t": 84.0,
+   "seat": "R1-1",
+   "what": "person leaves",
+   "delay_s": 4.0,
+   "during": "after camera bump"
+  },
+  {
+   "t": 88.0,
+   "seat": "R4-4",
+   "what": "bag appears",
+   "delay_s": 4.1,
+   "during": "after camera bump"
+  },
+  {
+   "t": 90.0,
+   "seat": "L3-4",
+   "what": "bag removed",
+   "delay_s": 5.1,
+   "during": "after camera bump"
+  },
+  {
+   "t": 96.0,
+   "seat": "R2-1",
+   "what": "person arrives (bag was there)",
+   "delay_s": 1.9,
+   "during": "after camera bump"
+  }
+ ]
+}

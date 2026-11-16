@@ -119,21 +119,28 @@ def main():
     rep = check_alignment(cal, cur, refs["empty-room reference"])
     cv2.imwrite(str(out / "img" / "check_pan5_tilt3.jpg"), side_by_side(cur, cal, cal.with_view(rep.H_norm)))
 
-    # the background checker: must wait for two agreeing checks, then correct exactly once
+    # the background checker: frozen until the first check, a bump is noticed by the fast
+    # probe, the correction waits for two agreeing checks and is then applied exactly once
     updates = []
-    auto = AutoAligner(cal, lambda c, r: updates.append(c), check_every_s=0, retry_s=0, log=lambda *_: None)
+    auto = AutoAligner(cal, lambda c, r: updates.append(c), check_every_s=1000, retry_s=0, log=lambda *_: None)
     auto.ref = refs["empty-room reference"]
+    start_unsure = auto.uncertain
     auto.submit(img, boxes, block=True)
-    state_before = auto.state
+    state_before, unsure_after_first = auto.state, auto.uncertain
+    quiet = auto.probe(gamma(img, 1.9))                    # same view, darker: must not fire
+    quiet_ok = not auto.uncertain and not auto.due()
     shifted = cv2.warpPerspective(img, camera_move(w, h, dx=30, dy=-18, roll=1.0), (w, h))
+    probe_px = auto.probe(shifted)
+    fired = auto.uncertain and auto.due()
     auto.submit(shifted, None, block=True)
-    after_one = len(updates)
+    after_one, unsure_mid = len(updates), auto.uncertain
     auto.submit(shifted, None, block=True)
     after_two = len(updates)
-    auto.submit(shifted, None, block=True)
-    auto_ok = (state_before == "aligned" and after_one == 0 and after_two == 1 and len(updates) == 1
-               and auto.state == "corrected")
-    print(f"{'PASS' if auto_ok else 'FAIL'}  background checker: aligned -> 1st check waits -> 2nd check corrects once")
+    settled = not auto.uncertain and auto.probe(shifted) < 2.0 and not auto.due()
+    auto_ok = (start_unsure and state_before == "aligned" and not unsure_after_first and quiet_ok and fired
+               and after_one == 0 and unsure_mid and after_two == 1 and auto.state == "corrected" and settled)
+    print(f"{'PASS' if auto_ok else 'FAIL'}  background checker: frozen at start -> aligned -> lighting change ignored "
+          f"(probe {quiet:.1f} px) -> bump noticed (probe {probe_px:.0f} px) -> 2 checks -> corrected once")
 
     passed = sum(r["pass"] for r in rows)
     summary = {"cases": len(rows), "passed": passed, "worst_error_seat_widths": round(worst, 4),

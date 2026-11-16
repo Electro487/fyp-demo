@@ -45,7 +45,7 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 - [x] **Step 4 — Person-to-seat assignment** (Hungarian, one person per seat).
   Per-row seat accuracy on the AI image and its variants.
 - [x] **Step 5 — Bags and the ITEM state.** Bag detection mapped to seats.
-- [ ] **Step 6 — Smoothing over time.** Tracking, dwell time, seated check, hold on
+- [x] **Step 6 — Smoothing over time.** Tracking, dwell time, seated check, hold on
   occlusion. Tested on a simulated sequence built from the images. Real clip later.
 - [ ] **Step 7 — Threaded pipeline.** Capture thread (latest frame only), inference
   thread, headless option. fps and frame-to-state delay.
@@ -56,18 +56,71 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 
 ## Current status
 
-**Next action:** Step 6 — smoothing over time on a simulated sequence. The logic
-(`state.py`, `tracker.py`, `pipeline.process`) exists and its timing is unit-tested
-(`tests\test_logic.py`). To do: `tools/make_sim_sequence.py` builds a scripted clip
-from `tools/scene_sim.py` (people arriving, leaving, a bag left behind, a person
-walking down the aisle and one standing still, a lighting change, a camera shift)
-with the true state of every seat per frame; `tools/eval_sequence.py` runs
-`SeatPipeline.process` over it and reports accuracy over time, delay per change,
-false changes. Also write the clip as mp4 to test the video path of `run_on_image.py`.
+**Next action:** Step 7 — the threaded detector. `detection/stream.py` (newest-frame
+sources) and `detection/align.py: AutoAligner` already exist. To do: rewrite
+`detection/detector.py` as the new entry point (capture thread → inference loop on the
+newest frame → sender hook), `--headless`, `--source`, `--max-fps`; write
+`tools/mjpeg_sim_server.py` (serves `results/step6_sim/sim.mp4` the way a phone's IP
+Webcam does) and `tools/bench_pipeline.py` (fps, ms per stage, delay from a frame
+arriving to its state change). Try the real phone stream if it is reachable. The old
+3-seat `detector.py` and `calibrate_zones.py` are replaced (they stay on `main`).
 
 ## Log
 
 (Each finished step adds an entry here: what was built, test numbers, decisions.)
+
+### Step 6 — done (2026-11-17), tested on a SIMULATED clip only
+
+Built:
+- `tools/make_sim_sequence.py` — a scripted 126 s clip at 10 fps made from the AI
+  class photo (`results/step6_sim/sim.mp4`, not committed; `truth.json` is). 13 people
+  at the start, then 8 arrivals, 5 departures, a bag left behind by its owner, a bag
+  appearing and one removed, a person walking down the aisle and back, a person
+  standing in the aisle for 12 s, the light fading to dark and back with changes in
+  the dark, and the camera being bumped (turned about 1 degree) at 76 s. The last 12 s
+  are a known hard case: a person standing at an empty seat without sitting.
+  It is not real video: people pop in and out of seats, removed people leave a blur.
+- `tools/eval_sequence.py` — runs `SeatPipeline.process` over a clip with a truth
+  file and reports the delay of every true change, how often the state was right
+  outside a grace time, every wrong stretch and every wrong-way change.
+  `--save-video` writes `annotated.mp4` to watch. Works for a real clip too once it
+  has a truth file in the same format.
+- `AutoAligner` got a fast probe (about 1 ms per frame: has the top band of the
+  picture jumped?) and an `uncertain` flag. While it is set, `process(hold=True)`
+  freezes all seat states. Settings: `align` block in `detection/settings.py`.
+- `PersonInfo.size` and `.below` are recorded for every seated person (for tuning).
+
+Tests:
+- `venv\Scripts\python.exe tools\make_sim_sequence.py`, then
+  `venv\Scripts\python.exe tools\eval_sequence.py --save-video` (10 fps):
+  - 16 true seat changes, **0 missed**.
+  - Delay, median / max: person arrives 2.0 / 2.1 s. Person leaves 4.9 / 5.6 s.
+    Person leaves and bag stays (straight to ITEM) 4.6 s. Bag appears 4.1 s.
+    Bag removed 5.1 s. Owner returns to a seat with a bag 1.9 s.
+  - Right state outside the grace time: **100 %** in the normal parts, while someone
+    walks the aisle, while someone stands in the aisle, and in the dark.
+    Rows 1, 2, 4: 100 %. Row 3: 99.77 % (the tail of the hard case).
+  - 31 changes reported, **0 wrong-way changes** outside the hard case.
+  - Camera bump at 76.0 s: noticed at once, corrected at 78.0 s, no wrong state.
+- `--every 5` (2 fps, like a slow machine): same accuracy, delays 1.5-2.0 s to
+  arrive and 4.5-5.0 s to leave.
+- `--no-align` (camera check off): after the bump row 4 falls to 93 %, 2 wrong-way
+  changes, the bag on R4-4 is never reported. So the check is needed.
+- `venv\Scripts\python.exe tools\run_on_image.py --source results\step6_sim\sim.mp4 --calibration config\calibration.ai_test.json --every 5 --max-frames 60 --name step6_video_path`
+  → the harness's video path works (annotated.mp4 + per-frame JSON).
+- `tests\test_logic.py` 22/22, `tests\test_layout.py` 9/9, `tools\test_alignment.py` 42/42.
+
+Decisions and limits:
+- Timing: `occupy_after_s` 2.0, `vacate_after_s` 4.0 (+0.5 per row back),
+  `item_after_s` / `item_clear_s` 5.0, bag detector every 1.0 s. These set the delays
+  above; they are the price for not flickering.
+- KNOWN FAILURE (reproduced in the clip): a person standing still at an empty seat is
+  taken for sitting on the empty seat BEHIND them (L3-3 shown OCCUPIED for 12 s). No
+  box or keypoint rule separates this safely without real footage (it depends on
+  whether legs under the real desks end up inside the person's box). To settle in
+  step 9 with `PersonInfo.below` and `assign.max_below_desk`.
+- Everything here checks the timing logic, not real-world detection: in the clip
+  every person looks identical from frame to frame. Real video is step 9.
 
 ### Step 5 — done (2026-11-16)
 

@@ -47,6 +47,16 @@ DEFAULTS = {
         "item_clear_s": 5.0,
         "item_every_s": 1.0,             # how often the bag detector runs (bags do not move)
     },
+    # Camera-moved check while the detector runs (detection/align.py: AutoAligner).
+    "align": {
+        "enabled": True,
+        "check_every_s": 20.0,           # full check this often (slow drift)
+        "retry_s": 2.0,                  # a correction needs two checks this far apart to agree
+        "tolerance": 0.06,               # seat widths: below this the layout counts as fitting
+        "max_shift": 3.0,                # seat widths: above this it does not correct, it warns
+        "freeze_when_unsure": True,      # hold all seat states while the layout cannot be trusted
+        "ignore": [],                    # [x1, y1, x2, y2] in 0..1: regions to leave out (e.g. a clock overlay)
+    },
     # Video sources, tried in order. A phone running IP Webcam: http://PHONE_IP:8080/video
     # An integer is a local webcam (0 = laptop camera), used as the last fallback.
     "stream": {

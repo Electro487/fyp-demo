@@ -51,6 +51,8 @@ class PersonInfo:
     speed: float = 0.0            # body widths per second
     track: int | None = None
     moving: bool = False
+    size: float | None = None     # shoulder width / seat width (diagnostic, for tuning max_size_ratio)
+    below: float | None = None    # box bottom below the seat's near desk edge, seat widths (for max_below_desk)
 
 
 def looks_standing(p: Person, seat: SeatGeom, cfg: dict) -> bool:
@@ -104,6 +106,10 @@ def assign_people(persons: list[Person], seats: list[SeatGeom], cfg: dict | None
         if cost[r, c] < _BIG / 2:
             infos[r].seat = usable[c].id
             infos[r].dist = round(float(dist[r, c]), 3)
+            sw = shoulder_width(persons[r], cfg["min_kp_conf"])
+            infos[r].size = None if sw is None else round(float(sw / scales[c]), 3)
+            near_y = float(usable[c].cell[2:, 1].mean())
+            infos[r].below = round(float((persons[r].box[3] - near_y) / scales[c]), 3)
     for i, info in enumerate(infos):
         if info.seat is None:
             info.reject = why[i] or ("no_free_seat" if (dist[i] <= cfg["gate"]).any() else "no_seat_near")
