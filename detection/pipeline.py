@@ -100,7 +100,7 @@ class SeatPipeline:
         items, item_seats = [], None
         if run_items and self.engine.item_net is not None:
             items = self.engine.items(frame, self.roi)
-            item_seats = assign_items(items, self.seats)
+            item_seats = assign_items(items, self.seats, persons, infos)
             self._last_item_t = t
         t3 = time.perf_counter()
         ms = {"persons": round((t1 - t0) * 1000, 1), "logic": round((t2 - t1) * 1000, 1),

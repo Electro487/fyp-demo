@@ -135,25 +135,61 @@ def blocked_seats(persons: list[Person], infos: list[PersonInfo], seats: list[Se
     return out
 
 
-def assign_items(items, seats: list[SeatGeom], tolerance: float = 0.25) -> dict:
+def _covered(inner, outer) -> float:
+    """Fraction of box `inner` that lies inside box `outer`."""
+    ix1, iy1 = max(inner[0], outer[0]), max(inner[1], outer[1])
+    ix2, iy2 = min(inner[2], outer[2]), min(inner[3], outer[3])
+    area = max(1e-6, (inner[2] - inner[0]) * (inner[3] - inner[1]))
+    return max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1) / area
+
+
+def assign_items(items, seats: list[SeatGeom], persons=None, infos=None, tolerance: float = 0.25,
+                 covered_limit: float = 0.6, min_desk_overlap: float = 0.12) -> dict:
     """Map each detected bag to a seat. Returns {seat_id: best confidence}.
 
-    The bag's resting point (a quarter of the way up from the bottom of its box) must
-    be inside the seat's bag zone, or within `tolerance` seat widths of it.
+    1. Desk first: the seat whose desk-top cell the bag's box overlaps most, if that
+       overlap is a real share of the bag or of the cell. A bag standing on a desk is
+       the common, clearly visible case, and in a steep camera view the area above a
+       desk also belongs to the "shoulder zone" of the row in front, so the desk has
+       to win.
+    2. Otherwise (bag on a chair, or sitting just behind the desk edge): the bag's
+       resting point (a quarter of the way up its box) must be inside the seat's bag
+       zone, or within `tolerance` seat widths of it.
+
+    A "bag" that lies mostly inside the box of a person who is NOT sitting on that
+    seat is ignored: it is most likely part of that person (dark sleeve, hood, a
+    backpack being worn or carried past). A bag in front of the person sitting on the
+    same seat is kept, so that the seat turns ITEM without a gap when they leave it behind.
     """
     import cv2
 
     out = {}
     for it in items:
-        x1, y1, x2, y2 = it.box
-        pt = (float((x1 + x2) / 2.0), float(y2 - 0.25 * (y2 - y1)))
-        best, best_d = None, None
+        x1, y1, x2, y2 = [float(v) for v in it.box]
+        box_poly = np.float32([[x1, y1], [x2, y1], [x2, y2], [x1, y2]])
+        box_area = max(1e-6, (x2 - x1) * (y2 - y1))
+        best, best_score, how = None, 0.0, None
         for s in seats:
-            d = cv2.pointPolygonTest(np.float32(s.zone), pt, True)  # > 0 inside
-            d = float(d) / s.scale
-            if d >= -tolerance and (best_d is None or d > best_d):
-                best, best_d = s, d
-        if best is not None:
-            it.extra["seat"] = best.id
-            out[best.id] = max(out.get(best.id, 0.0), float(it.conf))
+            cell = np.float32(s.cell)
+            inter, _ = cv2.intersectConvexConvex(box_poly, cell)
+            score = inter / max(1e-6, min(box_area, cv2.contourArea(cell)))
+            if score >= min_desk_overlap and score > best_score:
+                best, best_score, how = s, score, "desk"
+        if best is None:
+            pt = ((x1 + x2) / 2.0, y2 - 0.25 * (y2 - y1))
+            best_d = None
+            for s in seats:
+                d = float(cv2.pointPolygonTest(np.float32(s.zone), pt, True)) / s.scale  # > 0 inside
+                if d >= -tolerance and (best_d is None or d > best_d):
+                    best, best_d, how = s, d, "zone"
+        if best is None:
+            continue
+        if persons is not None and infos is not None:
+            if any(info.seat != best.id and _covered(it.box, p.box) >= covered_limit
+                   for p, info in zip(persons, infos)):
+                it.extra["ignored"] = "part of a person"
+                continue
+        it.extra["seat"] = best.id
+        it.extra["by"] = how
+        out[best.id] = max(out.get(best.id, 0.0), float(it.conf))
     return out

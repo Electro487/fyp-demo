@@ -1,0 +1,161 @@
+{
+ "reference": "WhatsApp Image 2026-11-16 at 5.59.20 PM (3).jpeg",
+ "expected": {
+  "L3-3": "ITEM"
+ },
+ "rows": [
+  {
+   "photo": "5.59.20 PM (3).jpeg",
+   "what": "calibrated photo",
+   "people_detected": 2,
+   "people_given_a_seat": [],
+   "not_vacant": {
+    "L3-3": "ITEM"
+   },
+   "bags": [
+    {
+     "seat": "L3-3",
+     "conf": 0.37
+    }
+   ],
+   "pass": true
+  },
+  {
+   "photo": "5.59.21 PM.jpeg",
+   "what": "moved camera, layout re-aligned",
+   "people_detected": 2,
+   "people_given_a_seat": [],
+   "not_vacant": {
+    "L3-3": "ITEM"
+   },
+   "bags": [
+    {
+     "seat": "L3-3",
+     "conf": 0.43
+    }
+   ],
+   "pass": true,
+   "alignment": {
+    "ok": true,
+    "reason": "",
+    "candidates": 496,
+    "inliers": 375,
+    "inlier_ratio": 0.756,
+    "rotation_deg": 5.43,
+    "zoom": 1.0031,
+    "shift_px_mean": 123.8,
+    "shift_px_max": 287.8,
+    "shift_seat_max": 1.225,
+    "aligned": false,
+    "ms": 1484.6
+   }
+  },
+  {
+   "photo": "5.59.21 PM (1).jpeg",
+   "what": "moved camera, layout re-aligned",
+   "people_detected": 4,
+   "people_given_a_seat": [],
+   "not_vacant": {
+    "L3-3": "ITEM"
+   },
+   "bags": [
+    {
+     "seat": "L3-3",
+     "conf": 0.42
+    }
+   ],
+   "pass": true,
+   "alignment": {
+    "ok": true,
+    "reason": "",
+    "candidates": 442,
+    "inliers": 333,
+    "inlier_ratio": 0.753,
+    "rotation_deg": 4.09,
+    "zoom": 1.0702,
+    "shift_px_mean": 373.4,
+    "shift_px_max": 715.4,
+    "shift_seat_max": 3.278,
+    "aligned": false,
+    "ms": 1732.2
+   }
+  },
+  {
+   "photo": "5.59.20 PM.jpeg",
+   "what": "moved camera",
+   "alignment": {
+    "ok": false,
+    "reason": "match too weak (25 of 164 details agree)",
+    "candidates": 164,
+    "inliers": 25,
+    "inlier_ratio": 0.152,
+    "rotation_deg": -12.97,
+    "zoom": 1.294,
+    "shift_px_mean": 0.0,
+    "shift_px_max": 0.0,
+    "shift_seat_max": 0.0,
+    "aligned": false,
+    "ms": 2203.2
+   },
+   "pass": null,
+   "result": "cannot compare: match too weak (25 of 164 details agree)"
+  },
+  {
+   "photo": "5.59.20 PM (1).jpeg",
+   "what": "moved camera, layout re-aligned",
+   "people_detected": 0,
+   "people_given_a_seat": [],
+   "not_vacant": {
+    "L3-3": "ITEM"
+   },
+   "bags": [
+    {
+     "seat": "L3-3",
+     "conf": 0.32
+    },
+    {
+     "seat": "L3-3",
+     "conf": 0.26
+    }
+   ],
+   "pass": true,
+   "alignment": {
+    "ok": true,
+    "reason": "",
+    "candidates": 269,
+    "inliers": 58,
+    "inlier_ratio": 0.216,
+    "rotation_deg": -12.64,
+    "zoom": 1.4097,
+    "shift_px_mean": 510.4,
+    "shift_px_max": 741.3,
+    "shift_seat_max": 5.304,
+    "aligned": false,
+    "ms": 1939.3
+   }
+  },
+  {
+   "photo": "5.59.20 PM (2).jpeg",
+   "what": "moved camera",
+   "alignment": {
+    "ok": false,
+    "reason": "the pictures differ too much (not the same view)",
+    "candidates": 457,
+    "inliers": 272,
+    "inlier_ratio": 0.595,
+    "rotation_deg": 29.71,
+    "zoom": 1.2859,
+    "shift_px_mean": 0.0,
+    "shift_px_max": 0.0,
+    "shift_seat_max": 0.0,
+    "aligned": false,
+    "ms": 2294.9
+   },
+   "pass": null,
+   "result": "cannot compare: the pictures differ too much (not the same view)"
+  }
+ ],
+ "passed": 4,
+ "failed": 0,
+ "refused": 2
+}

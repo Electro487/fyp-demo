@@ -20,9 +20,11 @@ DEFAULTS = {
         "person_model_cpu": "yolo26s-pose.pt",   # used automatically when there is no GPU (about 0.3 s per frame)
         "person_imgsz": 1280,                    # 640 misses the back row, 960 loses it when the picture is soft
         "person_conf": 0.20,
-        "item_model": "yolo11m.pt",
+        # Bag detector, chosen in step 5 (results/step5_bag_models): 22/22 small bags in the
+        # test variants and the real bag in 6/6 photos at this threshold, no false bags.
+        "item_model": "yolo26l.pt",
         "item_imgsz": 1280,
-        "item_conf": 0.25,
+        "item_conf": 0.15,                       # bags score low: at 0.25 three of 22 are lost
         "item_classes": ["backpack", "handbag", "suitcase"],
     },
     "pipeline": {

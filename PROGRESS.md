@@ -44,7 +44,7 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
   (with and without crop). Per-row recall and ms per frame. Pick one.
 - [x] **Step 4 — Person-to-seat assignment** (Hungarian, one person per seat).
   Per-row seat accuracy on the AI image and its variants.
-- [ ] **Step 5 — Bags and the ITEM state.** Bag detection mapped to seats.
+- [x] **Step 5 — Bags and the ITEM state.** Bag detection mapped to seats.
 - [ ] **Step 6 — Smoothing over time.** Tracking, dwell time, seated check, hold on
   occlusion. Tested on a simulated sequence built from the images. Real clip later.
 - [ ] **Step 7 — Threaded pipeline.** Capture thread (latest frame only), inference
@@ -56,16 +56,65 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 
 ## Current status
 
-**Next action:** Step 5 — bags and the ITEM state. The bag path already exists
-(`Engine.items`, `assign.assign_items`, bag bucket in `state.py`) and scored 2/2 on the
-AI image with yolo11m. To do: compare bag detectors (yolo11 s/m/l/x, yolo26) and
-confidence on the 2 AI bags x variants + the real bag in the 6 empty photos; run
-`tools\test_seat_accuracy.py` (with items) for 3-state accuracy; calibrate one real
-empty photo so the real bag is checked end to end as an ITEM seat.
+**Next action:** Step 6 — smoothing over time on a simulated sequence. The logic
+(`state.py`, `tracker.py`, `pipeline.process`) exists and its timing is unit-tested
+(`tests\test_logic.py`). To do: `tools/make_sim_sequence.py` builds a scripted clip
+from `tools/scene_sim.py` (people arriving, leaving, a bag left behind, a person
+walking down the aisle and one standing still, a lighting change, a camera shift)
+with the true state of every seat per frame; `tools/eval_sequence.py` runs
+`SeatPipeline.process` over it and reports accuracy over time, delay per change,
+false changes. Also write the clip as mp4 to test the video path of `run_on_image.py`.
 
 ## Log
 
 (Each finished step adds an entry here: what was built, test numbers, decisions.)
+
+### Step 5 — done (2026-11-16)
+
+Built:
+- `tools/compare_bag_models.py` — 8 detectors, each run once at a very low threshold,
+  then scored at 5 confidence thresholds. Bags: the 2 bags in the AI photo x 11
+  variants (22 small bags) and the real bag in the 6 empty-room photos.
+- `detection/assign.py: assign_items` — a bag goes to the seat whose desk-top cell
+  its box overlaps most; if it touches no desk (bag on a chair or just behind the
+  desk edge) its resting point must be in the seat's bag zone. A "bag" lying mostly
+  inside the box of a person who is not on that seat is ignored (sleeve, hood, bag
+  being carried). A bag in front of the person on the same seat is kept, so the seat
+  goes OCCUPIED → ITEM without a VACANT gap when they leave it behind.
+- `config/calibration.real_photo3.json` + `tests/real_photo3_points.json` — one REAL
+  empty-room photo (hand-held, from the camera corner) calibrated by eye. Left
+  column measured, right column mostly outside that picture and only roughly placed.
+- `tools/test_real_photos.py`, `tests/test_logic.py` (22 checks, no model needed).
+
+Tests:
+- `venv\Scripts\python.exe tools\compare_bag_models.py` → table in
+  `results/step5_bag_models/table.md`. Bags score low, so the threshold matters:
+  yolo26l at 0.15 finds 22/22 + 6/6 with no false bag; at 0.25 it loses 3 of 22.
+- `venv\Scripts\python.exe tools\test_seat_accuracy.py` (3 states, stills, no
+  smoothing) → **1371 of 1376 seat decisions right (99.64 %)**.
+  Row 1: 344/344. Row 2: 344/344. Row 3: 344/344. Row 4 (back): 339/344 (98.6 %).
+  ITEM: 48 of 51 found. The 3 misses are all the small back-row bag (62 x 29 px) in
+  the dark+noise and blurred variants (confidence 0.05-0.13, below the 0.15 limit).
+  The 2 other errors are the step 4 artifact (blur left by my people-removal).
+- `venv\Scripts\python.exe tools\test_real_photos.py` → real photos, no AI image:
+  calibrated photo: bag = ITEM on L3-3, the other 31 seats VACANT, the 2 people
+  holding the phone are detected but get no seat. Three other hand-held photos
+  (camera at a different spot and angle, layout moved 124-510 px) are re-aligned
+  automatically and give the same answer. Two very different views are refused
+  ("cannot compare"), which is the right outcome. 4 pass, 0 fail, 2 refused.
+- `venv\Scripts\python.exe tests\test_logic.py` → 22/22.
+
+Decisions and limits:
+- Bag detector: **yolo26l, 1280 px, confidence 0.15**, run once a second
+  (`logic.item_every_s`), about 42 ms each time. Lowering to 0.10 finds one more
+  bag but adds 8 false ones (a black pouch on a desk read as "handbag").
+- Only backpack / handbag / suitcase count as ITEM (`model.item_classes`). Laptops,
+  books, bottles and phones on a desk do not.
+- A bag on a chair in the back rows is mostly hidden behind the desk from this camera
+  height and will often not be seen. A bag on the floor counts only if it is within a
+  quarter of a seat width of a seat.
+- The real photo showed that in a steep view the area above a desk overlaps the
+  "shoulder zone" of the row in front; that is why the desk rule comes first.
 
 ### Step 4 — done (2026-11-16)
 
