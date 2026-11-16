@@ -22,3 +22,13 @@ docs/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Test outputs: numbers (json/md) are committed, pictures and videos are not
+results/**/*.jpg
+results/**/*.png
+results/**/*.mp4
+results/**/*.avi
+
+# Local secrets (detector token)
+.env
+config/secrets.json

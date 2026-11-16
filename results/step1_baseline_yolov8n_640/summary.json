@@ -1,0 +1,246 @@
+{
+ "name": "step1_baseline_yolov8n_640",
+ "source": "images",
+ "config": {
+  "person_model": "yolov8n.pt",
+  "person_imgsz": 640,
+  "person_conf": 0.4,
+  "item_model": "yolov8n.pt",
+  "item_imgsz": 640,
+  "item_conf": 0.25,
+  "item_classes": [
+   "backpack",
+   "handbag",
+   "suitcase"
+  ],
+  "device": "0",
+  "half": true
+ },
+ "frames": [
+  {
+   "image": "aeb6d06a-8bd5-427e-ae50-4d2545d0aa70.png",
+   "ms": {
+    "persons": 54.3,
+    "items": 43.4
+   },
+   "persons": 23,
+   "items": [],
+   "people_score": {
+    "gt": 25,
+    "found": 23,
+    "missed": [
+     0,
+     1
+    ],
+    "false": [],
+    "recall": 0.92,
+    "per_row": {
+     "row 1": {
+      "gt": 7,
+      "found": 7
+     },
+     "row 2": {
+      "gt": 7,
+      "found": 7
+     },
+     "row 3": {
+      "gt": 5,
+      "found": 5
+     },
+     "row 4": {
+      "gt": 6,
+      "found": 4
+     }
+    }
+   },
+   "bag_score": {
+    "gt": 2,
+    "found": 0,
+    "missed": [
+     "A",
+     "B"
+    ],
+    "false": []
+   }
+  },
+  {
+   "image": "WhatsApp Image 2026-11-16 at 5.59.20 PM (1).jpeg",
+   "ms": {
+    "persons": 27.9,
+    "items": 25.7
+   },
+   "persons": 0,
+   "items": [],
+   "people_score": {
+    "gt": 0,
+    "found": 0,
+    "missed": [],
+    "false": [],
+    "recall": null,
+    "per_row": {}
+   },
+   "bag_score": {
+    "gt": 1,
+    "found": 0,
+    "missed": [
+     "A"
+    ],
+    "false": []
+   }
+  },
+  {
+   "image": "WhatsApp Image 2026-11-16 at 5.59.20 PM (2).jpeg",
+   "ms": {
+    "persons": 34.0,
+    "items": 28.2
+   },
+   "persons": 1,
+   "items": [],
+   "people_score": {
+    "gt": 0,
+    "found": 0,
+    "missed": [],
+    "false": [],
+    "recall": null,
+    "per_row": {}
+   },
+   "bag_score": {
+    "gt": 1,
+    "found": 0,
+    "missed": [
+     "A"
+    ],
+    "false": []
+   }
+  },
+  {
+   "image": "WhatsApp Image 2026-11-16 at 5.59.20 PM (3).jpeg",
+   "ms": {
+    "persons": 54.7,
+    "items": 43.4
+   },
+   "persons": 1,
+   "items": [],
+   "people_score": {
+    "gt": 0,
+    "found": 0,
+    "missed": [],
+    "false": [],
+    "recall": null,
+    "per_row": {}
+   },
+   "bag_score": {
+    "gt": 1,
+    "found": 0,
+    "missed": [
+     "A"
+    ],
+    "false": []
+   }
+  },
+  {
+   "image": "WhatsApp Image 2026-11-16 at 5.59.20 PM.jpeg",
+   "ms": {
+    "persons": 50.1,
+    "items": 25.5
+   },
+   "persons": 0,
+   "items": [],
+   "people_score": {
+    "gt": 0,
+    "found": 0,
+    "missed": [],
+    "false": [],
+    "recall": null,
+    "per_row": {}
+   },
+   "bag_score": {
+    "gt": 1,
+    "found": 0,
+    "missed": [
+     "A"
+    ],
+    "false": []
+   }
+  },
+  {
+   "image": "WhatsApp Image 2026-11-16 at 5.59.21 PM (1).jpeg",
+   "ms": {
+    "persons": 28.7,
+    "items": 26.6
+   },
+   "persons": 0,
+   "items": [],
+   "people_score": {
+    "gt": 0,
+    "found": 0,
+    "missed": [],
+    "false": [],
+    "recall": null,
+    "per_row": {}
+   },
+   "bag_score": {
+    "gt": 1,
+    "found": 0,
+    "missed": [
+     "A"
+    ],
+    "false": []
+   }
+  },
+  {
+   "image": "WhatsApp Image 2026-11-16 at 5.59.21 PM.jpeg",
+   "ms": {
+    "persons": 47.8,
+    "items": 44.6
+   },
+   "persons": 1,
+   "items": [],
+   "people_score": {
+    "gt": 0,
+    "found": 0,
+    "missed": [],
+    "false": [],
+    "recall": null,
+    "per_row": {}
+   },
+   "bag_score": {
+    "gt": 1,
+    "found": 0,
+    "missed": [
+     "A"
+    ],
+    "false": []
+   }
+  }
+ ],
+ "totals": {
+  "frames": 7,
+  "people_gt": 25,
+  "people_found": 23,
+  "false_people": 0,
+  "people_per_row": {
+   "row 1": {
+    "gt": 7,
+    "found": 7
+   },
+   "row 2": {
+    "gt": 7,
+    "found": 7
+   },
+   "row 3": {
+    "gt": 5,
+    "found": 5
+   },
+   "row 4": {
+    "gt": 6,
+    "found": 4
+   }
+  },
+  "bags_gt": 8,
+  "bags_found": 0,
+  "false_bags": 0,
+  "ms_persons_median": 47.8,
+  "ms_items_median": 28.2
+ }
+}

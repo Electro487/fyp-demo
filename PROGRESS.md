@@ -33,7 +33,7 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 
 ## Steps
 
-- [ ] **Step 1 — Image test harness.** Script that runs a model on an image / video /
+- [x] **Step 1 — Image test harness.** Script that runs a model on an image / video /
   stream and saves an annotated image plus JSON. Hand-checked ground truth for the
   AI image (where each person and bag is). Baseline numbers for the old model.
 - [ ] **Step 2 — 32-seat layout + calibration.** `config/layout.json` (logical seats),
@@ -56,11 +56,34 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 
 ## Current status
 
-**Next action:** Step 1 — write `tools/run_on_image.py` and the ground-truth file.
+**Next action:** Step 2 — write `config/layout.json`, `detection/layout.py`, the click
+calibration tool, the calibration for the AI test image and the per-seat ground truth.
 
 ## Log
 
 (Each finished step adds an entry here: what was built, test numbers, decisions.)
+
+### Step 1 — done (2026-11-16)
+
+Built:
+- `tools/run_on_image.py` — runs on an image, a folder, a video file or a stream URL.
+  Writes `results/<name>/summary.json` (committed) and annotated pictures in
+  `results/<name>/img/` (not committed).
+- `detection/engine.py` (model wrapper, optional crop), `detection/people.py`
+  (shoulder reference point), `detection/evaluate.py` (scoring), `detection/draw.py`,
+  `detection/hungarian.py` (own matching code, self-test passes on 300 random cases),
+  `detection/settings.py`.
+- `tests/ground_truth.json` — 25 people and 2 bags in the AI image, 1 bag in each of the
+  6 empty-room photos. People positions were proposed by yolo11x-pose at 1920 px and
+  checked by eye (25 of 25, no extras).
+
+Test: `venv\Scripts\python.exe toolsun_on_image.py --source images --name step1_baseline_yolov8n_640 --person-model yolov8n.pt --imgsz 640 --conf 0.4 --item-model yolov8n.pt --item-imgsz 640`
+
+Baseline = the old demo's model (YOLOv8n, 640 px, conf 0.4):
+- People found: 23 of 25. Row 1: 7/7, row 2: 7/7, row 3: 5/5, row 4 (back): 4/6.
+- False people on the 6 empty photos: 0.
+- Bags found: 0 of 8.
+- The video path of the harness gets its first real test in step 6.
 
 ### Railway finding (2026-11-16, before step 1)
 

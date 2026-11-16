@@ -1,0 +1,1 @@
+"""Seat occupancy detection package."""
