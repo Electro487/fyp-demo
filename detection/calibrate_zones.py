@@ -96,10 +96,31 @@ def mouse_callback(event, x, y, flags, param):
                 current_seat_idx += 1
                 current_points_pixel = []
 
+def open_stream(url):
+    cap = None
+    url_str = str(url)
+    if "8080" in url_str and ("video" in url_str or "greet" in url_str or "shot" in url_str):
+        shot_url = url_str.replace("/video", "/shot.jpg").replace("/greet.html", "/shot.jpg")
+        if not shot_url.endswith("/shot.jpg"):
+            shot_url = shot_url.rstrip("/") + "/shot.jpg"
+        print(f"Connecting via IP Webcam snapshot mode: {shot_url}")
+        cap = ShotJpgStream(shot_url)
+
+    if cap is None or not cap.isOpened():
+        target_url = url_str
+        if "8081" in target_url and not target_url.endswith("/live.mjpeg") and not target_url.endswith("/video"):
+            target_url = target_url.rstrip("/") + "/live.mjpeg"
+        print(f"Connecting to video stream: {target_url}")
+        cap = cv2.VideoCapture(target_url)
+
+    return cap
+
 def main():
     global current_seat_idx, current_points_pixel, all_seat_polygons_norm, frame_dimensions
     config = load_config()
-    raw_stream_url = config.get("stream_url", "http://192.168.1.71:8080/video")
+    primary_url = config.get("stream_url", "http://192.168.0.113:8081/live.mjpeg")
+    alternate_url = config.get("alternate_stream_url", "http://192.168.1.71:8080/video")
+    android_url = config.get("android_stream_url", "http://192.168.1.78:8080/video")
 
     print("\n========================================================")
     print("  RESOLUTION-INDEPENDENT SEAT CALIBRATION TOOL          ")
@@ -111,20 +132,18 @@ def main():
     print("4. Press 'S' to save normalized configuration to JSON.")
     print("5. Press 'Q' to exit.\n")
 
-    cap = None
-    if "8080" in str(raw_stream_url) and ("video" in str(raw_stream_url) or "greet" in str(raw_stream_url)):
-        shot_url = str(raw_stream_url).replace("/video", "/shot.jpg").replace("/greet.html", "/shot.jpg")
-        if not shot_url.endswith("/shot.jpg"):
-            shot_url = shot_url.rstrip("/") + "/shot.jpg"
-        print(f"Connecting via IP Webcam snapshot mode: {shot_url}")
-        cap = ShotJpgStream(shot_url)
+    cap = open_stream(primary_url)
+    if not cap or not cap.isOpened():
+        print(f"[WARNING] Primary stream ({primary_url}) unreachable. Trying alternate stream ({alternate_url})...")
+        cap = open_stream(alternate_url)
 
-    if cap is None or not cap.isOpened():
-        print(f"Connecting to video stream: {raw_stream_url}")
-        cap = cv2.VideoCapture(raw_stream_url)
-        if not cap.isOpened():
-            print(f"[WARNING] Could not open stream {raw_stream_url}. Falling back to default webcam (0)...")
-            cap = cv2.VideoCapture(0)
+    if not cap or not cap.isOpened():
+        print(f"[WARNING] Alternate stream unreachable. Trying Android stream ({android_url})...")
+        cap = open_stream(android_url)
+
+    if not cap or not cap.isOpened():
+        print(f"[WARNING] Android stream unreachable. Falling back to default webcam (0)...")
+        cap = cv2.VideoCapture(0)
 
     if not cap or not cap.isOpened():
         print("[ERROR] Failed to open video source. Exiting.")

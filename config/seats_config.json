@@ -1,5 +1,7 @@
 {
-  "stream_url": "http://192.168.1.71:8080/video",
+  "stream_url": "http://192.168.1.78:8080/video",
+  "alternate_stream_url": "http://192.168.1.71:8080/video",
+  "android_stream_url": "http://192.168.1.78:8080/video",
   "backend_url": "https://fyp-demo-production-5c42.up.railway.app",
   "backend_ws_url": "wss://fyp-demo-production-5c42.up.railway.app/ws/seats",
   "debounce_frames": 2,

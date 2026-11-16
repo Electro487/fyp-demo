@@ -147,9 +147,32 @@ def get_pixel_polygon(polygon_data, frame_w, frame_h):
         pixel_pts.append([px, py])
     return np.array(pixel_pts, np.int32)
 
+def open_stream(url):
+    cap = None
+    url_str = str(url)
+    if ("8080" in url_str or "8081" in url_str) and ("video" in url_str or "greet" in url_str or "live" in url_str or "shot" in url_str):
+        if "8080" in url_str:
+            shot_url = url_str.replace("/video", "/shot.jpg").replace("/greet.html", "/shot.jpg")
+            if not shot_url.endswith("/shot.jpg"):
+                shot_url = shot_url.rstrip("/") + "/shot.jpg"
+            print(f"[HIGH SPEED STREAM] Using IP Webcam snapshot mode: {shot_url}")
+            cap = ShotJpgStream(shot_url)
+
+    if cap is None or not cap.isOpened():
+        target_url = url_str
+        if "8081" in target_url and not target_url.endswith("/live.mjpeg") and not target_url.endswith("/video"):
+            target_url = target_url.rstrip("/") + "/live.mjpeg"
+
+        print(f"Opening video capture stream: {target_url}")
+        cap = OpenCVFastStream(target_url)
+
+    return cap
+
 def main():
     config = load_config()
-    raw_stream_url = config.get("stream_url", "http://192.168.1.71:8080/video")
+    raw_stream_url = config.get("stream_url", "http://192.168.0.113:8081/live.mjpeg")
+    alternate_stream_url = config.get("alternate_stream_url", "http://192.168.1.71:8080/video")
+    android_stream_url = config.get("android_stream_url", "http://192.168.1.78:8080/video")
     backend_url = config.get("backend_url", "http://localhost:8000")
     debounce_frames = config.get("debounce_frames", 5)
     conf_thresh = config.get("confidence_threshold", 0.4)
@@ -158,7 +181,9 @@ def main():
     print("\n========================================================")
     print("      YOLOV8 REAL-TIME SEAT OCCUPANCY DETECTOR          ")
     print("========================================================")
-    print(f"Target Stream: {raw_stream_url}")
+    print(f"Primary Stream: {raw_stream_url}")
+    print(f"Alternate Stream: {alternate_stream_url}")
+    print(f"Android Stream: {android_stream_url}")
     print(f"Backend API: {backend_url}")
     print(f"Debounce Threshold: {debounce_frames} frames")
     print(f"Total Seat Zones: {len(seats)}")
@@ -177,20 +202,18 @@ def main():
         print(f"[ERROR] Failed to load YOLOv8 model: {e}")
         sys.exit(1)
 
-    cap = None
-    if "8080" in str(raw_stream_url) and ("video" in str(raw_stream_url) or "greet" in str(raw_stream_url)):
-        shot_url = str(raw_stream_url).replace("/video", "/shot.jpg").replace("/greet.html", "/shot.jpg")
-        if not shot_url.endswith("/shot.jpg"):
-            shot_url = shot_url.rstrip("/") + "/shot.jpg"
-        print(f"[HIGH SPEED STREAM] Using IP Webcam snapshot mode: {shot_url}")
-        cap = ShotJpgStream(shot_url)
+    cap = open_stream(raw_stream_url)
+    if not cap or not cap.isOpened():
+        print(f"[WARNING] Primary stream ({raw_stream_url}) unreachable. Trying alternate stream ({alternate_stream_url})...")
+        cap = open_stream(alternate_stream_url)
 
-    if cap is None or not cap.isOpened():
-        print(f"Opening video capture stream: {raw_stream_url}")
-        cap = OpenCVFastStream(raw_stream_url)
-        if not cap.isOpened():
-            print(f"[WARNING] Stream URL unreachable. Falling back to local camera (0)...")
-            cap = OpenCVFastStream(0)
+    if not cap or not cap.isOpened():
+        print(f"[WARNING] Alternate stream unreachable. Trying Android stream ({android_stream_url})...")
+        cap = open_stream(android_stream_url)
+
+    if not cap or not cap.isOpened():
+        print(f"[WARNING] All stream URLs unreachable. Falling back to local webcam (0)...")
+        cap = OpenCVFastStream(0)
 
     if not cap or not cap.isOpened():
         print("[ERROR] Cannot access video source. Exiting.")
