@@ -1,0 +1,301 @@
+{
+ "confs": [
+  0.2
+ ],
+ "variants": [
+  "original",
+  "dark (evening)",
+  "very dark + noise",
+  "bright (washed out)",
+  "low contrast (haze)",
+  "warm lamp light",
+  "blur (out of focus)",
+  "strong JPEG compression",
+  "half resolution",
+  "third resolution",
+  "sensor noise"
+ ],
+ "crop_box": [
+  0,
+  314,
+  1448,
+  1086
+ ],
+ "rows": [
+  {
+   "people_total": 275,
+   "people_found": 267,
+   "recall": 0.9709,
+   "per_row": {
+    "row 1": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 2": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 3": {
+     "gt": 55,
+     "found": 55
+    },
+    "row 4": {
+     "gt": 66,
+     "found": 58
+    }
+   },
+   "false_people_ai": 2,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0183,
+   "shoulder_error_max": 0.0814,
+   "missed": {
+    "blur (out of focus)": [
+     4,
+     5
+    ],
+    "strong JPEG compression": [
+     4,
+     5
+    ],
+    "half resolution": [
+     4,
+     5
+    ],
+    "third resolution": [
+     4,
+     5
+    ]
+   },
+   "model": "yolo26n-pose.pt",
+   "imgsz": 960,
+   "crop": true,
+   "conf": 0.2,
+   "ms_gpu": 20.7,
+   "ms_cpu": 70.6
+  },
+  {
+   "people_total": 275,
+   "people_found": 275,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 2": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 3": {
+     "gt": 55,
+     "found": 55
+    },
+    "row 4": {
+     "gt": 66,
+     "found": 66
+    }
+   },
+   "false_people_ai": 2,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0187,
+   "shoulder_error_max": 0.0848,
+   "missed": {},
+   "model": "yolo26n-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.2,
+   "ms_gpu": 20.9,
+   "ms_cpu": 125.8
+  },
+  {
+   "people_total": 275,
+   "people_found": 256,
+   "recall": 0.9309,
+   "per_row": {
+    "row 1": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 2": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 3": {
+     "gt": 55,
+     "found": 55
+    },
+    "row 4": {
+     "gt": 66,
+     "found": 47
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0162,
+   "shoulder_error_max": 0.0772,
+   "missed": {
+    "blur (out of focus)": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "strong JPEG compression": [
+     0,
+     4,
+     5
+    ],
+    "half resolution": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "third resolution": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "model": "yolo26s-pose.pt",
+   "imgsz": 960,
+   "crop": true,
+   "conf": 0.2,
+   "ms_gpu": 18.9,
+   "ms_cpu": 159.5
+  },
+  {
+   "people_total": 275,
+   "people_found": 275,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 2": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 3": {
+     "gt": 55,
+     "found": 55
+    },
+    "row 4": {
+     "gt": 66,
+     "found": 66
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0179,
+   "shoulder_error_max": 0.0863,
+   "missed": {},
+   "model": "yolo26s-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.2,
+   "ms_gpu": 22.3,
+   "ms_cpu": 317.9
+  },
+  {
+   "people_total": 275,
+   "people_found": 262,
+   "recall": 0.9527,
+   "per_row": {
+    "row 1": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 2": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 3": {
+     "gt": 55,
+     "found": 55
+    },
+    "row 4": {
+     "gt": 66,
+     "found": 53
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0156,
+   "shoulder_error_max": 0.044,
+   "missed": {
+    "blur (out of focus)": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "half resolution": [
+     4
+    ],
+    "third resolution": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   "model": "yolo26l-pose.pt",
+   "imgsz": 960,
+   "crop": true,
+   "conf": 0.2,
+   "ms_gpu": 32.1,
+   "ms_cpu": 533.0
+  },
+  {
+   "people_total": 275,
+   "people_found": 275,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 2": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 3": {
+     "gt": 55,
+     "found": 55
+    },
+    "row 4": {
+     "gt": 66,
+     "found": 66
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0176,
+   "shoulder_error_max": 0.0624,
+   "missed": {},
+   "model": "yolo26l-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.2,
+   "ms_gpu": 40.9,
+   "ms_cpu": 1024.0
+  }
+ ]
+}

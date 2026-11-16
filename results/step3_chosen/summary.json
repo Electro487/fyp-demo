@@ -1,0 +1,130 @@
+{
+ "confs": [
+  0.25,
+  0.2,
+  0.15
+ ],
+ "variants": [
+  "original",
+  "dark (evening)",
+  "very dark + noise",
+  "bright (washed out)",
+  "low contrast (haze)",
+  "warm lamp light",
+  "blur (out of focus)",
+  "strong JPEG compression",
+  "half resolution",
+  "third resolution",
+  "sensor noise"
+ ],
+ "crop_box": [
+  0,
+  314,
+  1448,
+  1086
+ ],
+ "rows": [
+  {
+   "people_total": 275,
+   "people_found": 275,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 2": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 3": {
+     "gt": 55,
+     "found": 55
+    },
+    "row 4": {
+     "gt": 66,
+     "found": 66
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0176,
+   "shoulder_error_max": 0.0624,
+   "missed": {},
+   "model": "yolo26l-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 40.3
+  },
+  {
+   "people_total": 275,
+   "people_found": 275,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 2": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 3": {
+     "gt": 55,
+     "found": 55
+    },
+    "row 4": {
+     "gt": 66,
+     "found": 66
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0176,
+   "shoulder_error_max": 0.0624,
+   "missed": {},
+   "model": "yolo26l-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.2,
+   "ms_gpu": 38.2
+  },
+  {
+   "people_total": 275,
+   "people_found": 275,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 2": {
+     "gt": 77,
+     "found": 77
+    },
+    "row 3": {
+     "gt": 55,
+     "found": 55
+    },
+    "row 4": {
+     "gt": 66,
+     "found": 66
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0176,
+   "shoulder_error_max": 0.0624,
+   "missed": {},
+   "model": "yolo26l-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 45.1
+  }
+ ]
+}

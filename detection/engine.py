@@ -91,9 +91,10 @@ class Engine:
 
     def __init__(
         self,
-        person_model: str = "yolo11m-pose.pt",
+        person_model: str = "yolo26l-pose.pt",
         person_imgsz: int = 1280,
-        person_conf: float = 0.25,
+        person_conf: float = 0.20,
+        person_model_cpu: str | None = None,
         item_model: str | None = None,
         item_imgsz: int = 1280,
         item_conf: float = 0.25,
@@ -118,6 +119,10 @@ class Engine:
 
             self._precision = {"quantize": 16} if "quantize" in DEFAULT_CFG_DICT else {"half": True}
 
+        if self.device == "cpu" and person_model_cpu and person_model_cpu != person_model:
+            print(f"[engine] no GPU: using the smaller model {person_model_cpu} instead of {person_model}")
+            person_model = person_model_cpu
+        self.person_model = person_model
         self.person_net = YOLO(resolve_weights(person_model))
         self.is_pose = self.person_net.task == "pose"
         self.item_net = YOLO(resolve_weights(item_model)) if item_model else None

@@ -40,7 +40,7 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
   calibration file (4 clicks per bench, auto-split into 4 seats + anchors),
   calibration for the AI test image, ground truth per seat, overlay check.
   Also: reference-frame alignment check / re-align tool.
-- [ ] **Step 3 — Switch to pose.** Compare pose model sizes and input sizes
+- [x] **Step 3 — Switch to pose.** Compare pose model sizes and input sizes
   (with and without crop). Per-row recall and ms per frame. Pick one.
 - [ ] **Step 4 — Person-to-seat assignment** (Hungarian, one person per seat).
   Per-row seat accuracy on the AI image and its variants.
@@ -56,15 +56,54 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 
 ## Current status
 
-**Next action:** Step 3 — write `tools/compare_models.py`: run pose models
-(yolo11 n/s/m/l/x-pose, yolo26 if it downloads) at 640/960/1280 px, full frame and
-cropped to `Calibration.roi()`, on the AI image and its lighting / blur / low-resolution
-variants. Report people found per row, false people on the empty photos, and ms per
-frame. Pick the default and write it into `detection/settings.py`.
+**Next action:** Step 4 — `detection/assign.py`, `detection/tracker.py` and
+`detection/state.py` are written but NOT yet tested. Write `detection/pipeline.py`
+(`SeatPipeline` with `process(frame, t)` and `settle(frame)`; `tools/run_on_image.py`
+already expects it), then `tools/test_seat_accuracy.py`: per-row seat accuracy on the
+AI image, its variants, and partially filled versions (people removed with a
+segmentation mask + inpainting).
 
 ## Log
 
 (Each finished step adds an entry here: what was built, test numbers, decisions.)
+
+### Step 3 — done (2026-11-16)
+
+Built: `tools/compare_models.py` (models x input sizes x full/cropped, per-row people
+found, false people, shoulder quality, ms per frame; `--variants stress`, `--confs`,
+`--cpu`) and `tools/variants.py` (11 standard variants: dark, very dark + noise,
+bright, haze, warm light, blur, heavy JPEG, half / third resolution, sensor noise;
+12 stress variants: blur 1-4, resolution x0.5-x0.25, motion blur, combinations).
+
+Test: `venv\Scripts\python.exe tools\compare_models.py` (10 pose models x 3 sizes x
+2 views, 25 people x 11 variants = 275 people per row of the table, plus the 6 empty
+photos). Full tables: `results/step3_models/table.md`, `results/step3_models_stress/`.
+
+What the numbers say:
+- Input size decides, not model size. People found out of 275, cropped view:
+  640 px: 157-257. 960 px: 240-264. 1280 px: 262-275 (7 of 10 models find all 275).
+  At 640 px the back row is almost never found (0-48 of 66).
+- Lighting variants cost nothing at 1280 px. Blur and low resolution are what lose
+  back-row people.
+- Stress set at 1280 px cropped (300 people): every model finds 300/300 at
+  confidence 0.15; at 0.25 yolo11m drops to 288, yolo11s to 297.
+- Cropping to the seat area is 10-25 % faster and equal or better at 1280 px.
+- False people over all 23 variants and 6 empty photos: 0-9 per model.
+
+Decision: **yolo26l-pose, 1280 px, cropped to the seats, confidence 0.20.**
+- 275/275 on the standard set with 0 false people, 300/300 on the stress set with 1
+  duplicate box, about 40 ms per frame on the RTX 5050 (FP16).
+- Row by row on the standard set: row 1 77/77, row 2 77/77, row 3 55/55, row 4 66/66.
+- Why the large model when small ones also score 100 %: accuracy first. The test
+  cannot separate the models, 40 ms is far below what is needed, and the larger
+  model had the fewest false people. Re-run this script on real frames in step 9.
+- No GPU: the engine switches to yolo26s-pose (318 ms per frame on this CPU, also
+  275/275). yolo26l-pose on CPU takes about 1 s per frame.
+- Pose does not fail on any row at 1280 px, so segmentation is not needed.
+
+Known limit found here: the pose model also "sees" hips and legs that are hidden
+behind the desk, so keypoints cannot tell a sitting person from a standing one.
+The seat logic therefore relies on position, box bottom, size and time (step 6).
 
 ### Step 2 — done (2026-11-16)
 

@@ -1,0 +1,1157 @@
+{
+ "confs": [
+  0.25,
+  0.15
+ ],
+ "variants": [
+  "blur 1",
+  "blur 2",
+  "blur 3",
+  "blur 4",
+  "resolution x0.50",
+  "resolution x0.40",
+  "resolution x0.33",
+  "resolution x0.25",
+  "motion blur 11 px",
+  "half res + blur 2",
+  "third res + dark + noise",
+  "half res + JPEG 15"
+ ],
+ "crop_box": [
+  0,
+  314,
+  1448,
+  1086
+ ],
+ "rows": [
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 1,
+   "false_people_empty": 1,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0213,
+   "shoulder_error_max": 0.0887,
+   "missed": {},
+   "model": "yolo11n-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 20.6
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 4,
+   "false_people_empty": 2,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0213,
+   "shoulder_error_max": 0.0887,
+   "missed": {},
+   "model": "yolo11n-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 21.6
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 3,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0216,
+   "shoulder_error_max": 0.1472,
+   "missed": {},
+   "model": "yolo11n-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 25.3
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 7,
+   "false_people_empty": 2,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0215,
+   "shoulder_error_max": 0.1472,
+   "missed": {},
+   "model": "yolo11n-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 26.0
+  },
+  {
+   "people_total": 300,
+   "people_found": 297,
+   "recall": 0.99,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 69
+    }
+   },
+   "false_people_ai": 1,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0204,
+   "shoulder_error_max": 0.0572,
+   "missed": {
+    "blur 3": [
+     4
+    ],
+    "resolution x0.25": [
+     4
+    ],
+    "half res + blur 2": [
+     4
+    ]
+   },
+   "model": "yolo11s-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 24.4
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 1,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0203,
+   "shoulder_error_max": 0.0572,
+   "missed": {},
+   "model": "yolo11s-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 25.3
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 2,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0167,
+   "shoulder_error_max": 0.0648,
+   "missed": {},
+   "model": "yolo11s-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 29.4
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 4,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0167,
+   "shoulder_error_max": 0.0648,
+   "missed": {},
+   "model": "yolo11s-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 28.9
+  },
+  {
+   "people_total": 300,
+   "people_found": 288,
+   "recall": 0.96,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 60
+    }
+   },
+   "false_people_ai": 4,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0145,
+   "shoulder_error_max": 0.0508,
+   "missed": {
+    "blur 2": [
+     4,
+     5
+    ],
+    "blur 4": [
+     2
+    ],
+    "resolution x0.33": [
+     4,
+     5
+    ],
+    "resolution x0.25": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "half res + blur 2": [
+     4,
+     5
+    ]
+   },
+   "model": "yolo11m-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 36.2
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 5,
+   "false_people_empty": 1,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0145,
+   "shoulder_error_max": 0.0508,
+   "missed": {},
+   "model": "yolo11m-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 35.9
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 2,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0137,
+   "shoulder_error_max": 0.059,
+   "missed": {},
+   "model": "yolo11m-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 51.8
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 5,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0137,
+   "shoulder_error_max": 0.059,
+   "missed": {},
+   "model": "yolo11m-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 41.4
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 1,
+   "false_people_empty": 1,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0132,
+   "shoulder_error_max": 0.0673,
+   "missed": {},
+   "model": "yolo11l-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 46.3
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 3,
+   "false_people_empty": 1,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0132,
+   "shoulder_error_max": 0.0673,
+   "missed": {},
+   "model": "yolo11l-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 43.8
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 1,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0126,
+   "shoulder_error_max": 0.078,
+   "missed": {},
+   "model": "yolo11l-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 66.4
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 2,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0126,
+   "shoulder_error_max": 0.078,
+   "missed": {},
+   "model": "yolo11l-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 64.7
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 2,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0111,
+   "shoulder_error_max": 0.0378,
+   "missed": {},
+   "model": "yolo11x-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 57.7
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 4,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.011,
+   "shoulder_error_max": 0.0378,
+   "missed": {},
+   "model": "yolo11x-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 75.9
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0111,
+   "shoulder_error_max": 0.0537,
+   "missed": {},
+   "model": "yolo11x-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 109.8
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 2,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0111,
+   "shoulder_error_max": 0.0537,
+   "missed": {},
+   "model": "yolo11x-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 109.2
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 1,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0183,
+   "shoulder_error_max": 0.0637,
+   "missed": {},
+   "model": "yolo26n-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 23.0
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 3,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0183,
+   "shoulder_error_max": 0.0637,
+   "missed": {},
+   "model": "yolo26n-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 20.5
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0179,
+   "shoulder_error_max": 0.1202,
+   "missed": {},
+   "model": "yolo26n-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 23.3
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 3,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0179,
+   "shoulder_error_max": 0.1202,
+   "missed": {},
+   "model": "yolo26n-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 23.7
+  },
+  {
+   "people_total": 300,
+   "people_found": 299,
+   "recall": 0.9967,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 71
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0177,
+   "shoulder_error_max": 0.0514,
+   "missed": {
+    "resolution x0.25": [
+     3
+    ]
+   },
+   "model": "yolo26s-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 21.8
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0177,
+   "shoulder_error_max": 0.0514,
+   "missed": {},
+   "model": "yolo26s-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 22.6
+  },
+  {
+   "people_total": 300,
+   "people_found": 299,
+   "recall": 0.9967,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 83
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0213,
+   "shoulder_error_max": 0.0695,
+   "missed": {
+    "half res + JPEG 15": [
+     11
+    ]
+   },
+   "model": "yolo26s-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 30.9
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 1,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0213,
+   "shoulder_error_max": 0.0695,
+   "missed": {},
+   "model": "yolo26s-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 31.5
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.017,
+   "shoulder_error_max": 0.0461,
+   "missed": {},
+   "model": "yolo26l-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 37.4
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 1,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.017,
+   "shoulder_error_max": 0.0461,
+   "missed": {},
+   "model": "yolo26l-pose.pt",
+   "imgsz": 1280,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 45.5
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0187,
+   "shoulder_error_max": 0.0675,
+   "missed": {},
+   "model": "yolo26l-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.25,
+   "ms_gpu": 67.8
+  },
+  {
+   "people_total": 300,
+   "people_found": 300,
+   "recall": 1.0,
+   "per_row": {
+    "row 1": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 2": {
+     "gt": 84,
+     "found": 84
+    },
+    "row 3": {
+     "gt": 60,
+     "found": 60
+    },
+    "row 4": {
+     "gt": 72,
+     "found": 72
+    }
+   },
+   "false_people_ai": 0,
+   "false_people_empty": 0,
+   "both_shoulders": 1.0,
+   "shoulder_error_mean": 0.0187,
+   "shoulder_error_max": 0.0675,
+   "missed": {},
+   "model": "yolo26l-pose.pt",
+   "imgsz": 1600,
+   "crop": true,
+   "conf": 0.15,
+   "ms_gpu": 49.6
+  }
+ ]
+}
