@@ -36,3 +36,6 @@ config/secrets.json
 # Reference frames are camera pictures (may show people): keep them local
 config/*.ref.jpg
 config/*.bak.json
+
+# Cached test scenes (cut-outs of the test pictures)
+results/cache/

@@ -42,7 +42,7 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
   Also: reference-frame alignment check / re-align tool.
 - [x] **Step 3 — Switch to pose.** Compare pose model sizes and input sizes
   (with and without crop). Per-row recall and ms per frame. Pick one.
-- [ ] **Step 4 — Person-to-seat assignment** (Hungarian, one person per seat).
+- [x] **Step 4 — Person-to-seat assignment** (Hungarian, one person per seat).
   Per-row seat accuracy on the AI image and its variants.
 - [ ] **Step 5 — Bags and the ITEM state.** Bag detection mapped to seats.
 - [ ] **Step 6 — Smoothing over time.** Tracking, dwell time, seated check, hold on
@@ -56,16 +56,55 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 
 ## Current status
 
-**Next action:** Step 4 — `detection/assign.py`, `detection/tracker.py` and
-`detection/state.py` are written but NOT yet tested. Write `detection/pipeline.py`
-(`SeatPipeline` with `process(frame, t)` and `settle(frame)`; `tools/run_on_image.py`
-already expects it), then `tools/test_seat_accuracy.py`: per-row seat accuracy on the
-AI image, its variants, and partially filled versions (people removed with a
-segmentation mask + inpainting).
+**Next action:** Step 5 — bags and the ITEM state. The bag path already exists
+(`Engine.items`, `assign.assign_items`, bag bucket in `state.py`) and scored 2/2 on the
+AI image with yolo11m. To do: compare bag detectors (yolo11 s/m/l/x, yolo26) and
+confidence on the 2 AI bags x variants + the real bag in the 6 empty photos; run
+`tools\test_seat_accuracy.py` (with items) for 3-state accuracy; calibrate one real
+empty photo so the real bag is checked end to end as an ITEM seat.
 
 ## Log
 
 (Each finished step adds an entry here: what was built, test numbers, decisions.)
+
+### Step 4 — done (2026-11-16)
+
+Built:
+- `detection/assign.py` — shoulder point to nearest seat anchor, Hungarian matching
+  (one person per seat), gate 0.6 seat widths, two "not seated here" rules (person much
+  bigger than the seat; box reaching far below the seat's desk), `blocked_seats`
+  (a seat hidden behind someone in front is "unknown", not "empty"), `assign_items`.
+- `detection/tracker.py` — small own tracker, gives each person a speed.
+- `detection/state.py` — per-seat person and bag buckets, all timing in seconds.
+- `detection/pipeline.py` — `SeatPipeline.process(frame, t)` for video,
+  `.settle(frame)` for stills. `tools/run_on_image.py --calibration ...` uses it.
+- `tools/scene_sim.py` — cuts every person and bag out of the AI photo (segmentation
+  masks), paints the room empty behind them, and puts any subset back. This gives
+  partly filled classes with known truth. The emptied areas are blurry, not real.
+- `tools/test_seat_accuracy.py`, `tools/test_shift_tolerance.py`.
+
+Tests (people only, each picture judged alone, no smoothing over time):
+- `venv\Scripts\python.exe tools\run_on_image.py --source images\aeb6d06a-8bd5-427e-ae50-4d2545d0aa70.png --calibration config\calibration.ai_test.json --name step4_ai_image`
+  → 32/32 seats right on the AI image (25 OCCUPIED, 2 ITEM, 5 VACANT).
+- `venv\Scripts\python.exe tools\test_seat_accuracy.py --no-items` → 43 pictures,
+  1376 seat decisions, **1374 right (99.85 %)**.
+  Row 1: 344/344. Row 2: 344/344. Row 3: 344/344. Row 4 (back): 342/344 (99.4 %).
+  Full class x 11 variants: 352/352. 30 partly filled classes: 958/960. Empty: 64/64.
+  The 2 errors are the same thing twice: seat L4-4 shown OCCUPIED when empty, only
+  under heavy JPEG compression. The "person" is the dark blur my own people-removal
+  left there (read as a person seen from behind). A test artifact, not fixed.
+- `venv\Scripts\python.exe tools\test_shift_tolerance.py` → layout moved off the
+  desks on purpose: no loss up to 8 px (0.09 back-row seat widths) in any direction;
+  at 16 px the back row drops to 88 % in the worst direction; at 40 px overall 88 %.
+  So the back row needs the layout within about 10 % of a seat width. The background
+  re-alignment corrects from 6 %.
+
+Decisions and limits:
+- Sitting vs standing cannot be read from keypoints (step 3 finding). A person
+  standing still next to an empty seat can be matched to the seat behind them. Only
+  time (step 6) guards against that. To be tuned on the real clip.
+- The gate (0.6) and the anchor rule were set on one AI picture. Real seats should
+  get anchors learned from footage of real people (not built yet).
 
 ### Step 3 — done (2026-11-16)
 

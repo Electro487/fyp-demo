@@ -90,9 +90,8 @@ class SeatStates:
         """One still picture: take what is seen as the state, no waiting."""
         for sid in self.seat_ids:
             p, it = self.person[sid], self.item[sid]
-            seen = present.get(sid, False)
-            if seen is not None:
-                p.on, p.level = bool(seen), 1.0 if seen else 0.0
+            seen = bool(present.get(sid, False))   # blocked counts as not seen: a still has no history
+            p.on, p.level = seen, 1.0 if seen else 0.0
             if items is not None:
                 it.on = bool(items.get(sid, False))
                 it.level = 1.0 if it.on else 0.0

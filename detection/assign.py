@@ -8,7 +8,14 @@ their shoulder point, with three rules:
   leaning towards the same seat still end up on two seats),
 * the distance must be below a gate (in seat widths), so people in the aisle match nothing,
 * the person must look seated AT THAT SEAT: not much bigger than the seat (someone
-  standing nearer the camera lines up with seats further back), and not standing.
+  standing nearer the camera lines up with seats further back), and their box must
+  not reach far below that seat's desk (a person standing in the open does).
+
+Keypoints are NOT used to tell sitting from standing: the pose model also draws
+confident hips and legs for people whose lower body is hidden behind a desk
+(measured in step 3), so that cue is not reliable. Time does the rest: someone
+standing still next to an empty seat for seconds can still be taken for sitting on
+the seat behind them; see detection/state.py and PROGRESS.md (limits).
 
 All distances are in seat widths of the seat in question, so the same numbers work
 for the big front rows and the small back rows.
@@ -19,7 +26,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from detection.engine import KP_LHIP, KP_RHIP, Person
+from detection.engine import Person
 from detection.hungarian import linear_sum_assignment
 from detection.layout import SeatGeom
 from detection.people import reference_point, shoulder_width
@@ -28,7 +35,6 @@ DEFAULTS = {
     "gate": 0.6,              # max distance shoulders -> anchor, in seat widths
     "max_size_ratio": 1.25,   # shoulder width / seat width above this = too near the camera for this seat
     "max_below_desk": 1.6,    # box bottom this far (seat widths) below the desk's near edge = standing in front
-    "standing_torso": 0.85,   # visible shoulder-to-hip length (seat widths) above this = standing
     "max_speed": 0.35,        # body widths per second above this = walking / moving, not sitting still
     "min_kp_conf": 0.35,
 }
@@ -47,17 +53,15 @@ class PersonInfo:
     moving: bool = False
 
 
-def looks_standing(p: Person, seat: SeatGeom, ref_y: float, cfg: dict) -> bool:
+def looks_standing(p: Person, seat: SeatGeom, cfg: dict) -> bool:
+    """True if the person's box reaches far below this seat's desk (standing in front of it).
+
+    Seated people measured on the test image end 0.1-0.3 seat widths ABOVE the near
+    desk edge (hands on the desk). The limit is generous because real desks are open
+    underneath and visible legs may pull the box down.
+    """
     near_y = float(seat.cell[2:, 1].mean())
-    if p.box[3] - near_y > cfg["max_below_desk"] * seat.scale:
-        return True
-    if p.kpts is not None:
-        lh, rh = p.kpts[KP_LHIP], p.kpts[KP_RHIP]
-        if lh[2] >= 0.5 and rh[2] >= 0.5:
-            torso = (lh[1] + rh[1]) / 2.0 - ref_y
-            if torso > cfg["standing_torso"] * seat.scale:
-                return True
-    return False
+    return bool(p.box[3] - near_y > cfg["max_below_desk"] * seat.scale)
 
 
 def assign_people(persons: list[Person], seats: list[SeatGeom], cfg: dict | None = None,
@@ -93,7 +97,7 @@ def assign_people(persons: list[Person], seats: list[SeatGeom], cfg: dict | None
         for j in near:
             if sw is not None and sw / scales[j] > cfg["max_size_ratio"]:
                 cost[i, j], why[i] = _BIG, "too_big"
-            elif looks_standing(p, usable[j], refs[i, 1], cfg):
+            elif looks_standing(p, usable[j], cfg):
                 cost[i, j], why[i] = _BIG, "standing"
     rows, cols = linear_sum_assignment(cost)
     for r, c in zip(rows, cols):

@@ -29,6 +29,22 @@ DEFAULTS = {
         "crop": True,                            # run the models on the seat area only (faster, slightly sharper)
         "crop_pad": [0.7, 1.3, 0.7, 0.35],       # left, top, right, bottom margin in seat widths
     },
+    # Person-to-seat matching (detection/assign.py). Distances are in seat widths.
+    "assign": {
+        "gate": 0.6,
+        "max_size_ratio": 1.25,
+        "max_below_desk": 1.6,
+        "max_speed": 0.35,
+    },
+    # Timing of the seat states (detection/state.py). All in seconds.
+    "logic": {
+        "occupy_after_s": 2.0,           # a person must be seen this long before the seat turns OCCUPIED
+        "vacate_after_s": 4.0,           # nobody seen this long before it stops being OCCUPIED (front row)
+        "vacate_extra_per_row_s": 0.5,   # added per row further back
+        "item_after_s": 5.0,             # a bag must be seen this long before the seat can turn ITEM
+        "item_clear_s": 5.0,
+        "item_every_s": 1.0,             # how often the bag detector runs (bags do not move)
+    },
     # Video sources, tried in order. A phone running IP Webcam: http://PHONE_IP:8080/video
     # An integer is a local webcam (0 = laptop camera), used as the last fallback.
     "stream": {

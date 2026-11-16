@@ -1,0 +1,302 @@
+{
+ "name": "step4_seat_accuracy",
+ "items": false,
+ "config": {
+  "person_model": "yolo26l-pose.pt",
+  "person_model_cpu": "yolo26s-pose.pt",
+  "person_imgsz": 1280,
+  "person_conf": 0.2,
+  "item_model": null,
+  "item_imgsz": 1280,
+  "item_conf": 0.25,
+  "item_classes": [
+   "backpack",
+   "handbag",
+   "suitcase"
+  ]
+ },
+ "pictures": 43,
+ "seat_decisions": 1376,
+ "overall": {
+  "seats": 1376,
+  "correct": 1374,
+  "accuracy": 0.9985
+ },
+ "per_row": {
+  "row 1": {
+   "seats": 344,
+   "correct": 344,
+   "accuracy": 1.0
+  },
+  "row 2": {
+   "seats": 344,
+   "correct": 344,
+   "accuracy": 1.0
+  },
+  "row 3": {
+   "seats": 344,
+   "correct": 344,
+   "accuracy": 1.0
+  },
+  "row 4": {
+   "seats": 344,
+   "correct": 342,
+   "accuracy": 0.9942
+  }
+ },
+ "by_set": {
+  "full": {
+   "all": {
+    "seats": 352,
+    "correct": 352,
+    "accuracy": 1.0
+   },
+   "per_row": {
+    "row 1": {
+     "seats": 88,
+     "correct": 88,
+     "accuracy": 1.0
+    },
+    "row 2": {
+     "seats": 88,
+     "correct": 88,
+     "accuracy": 1.0
+    },
+    "row 3": {
+     "seats": 88,
+     "correct": 88,
+     "accuracy": 1.0
+    },
+    "row 4": {
+     "seats": 88,
+     "correct": 88,
+     "accuracy": 1.0
+    }
+   },
+   "per_bench": {
+    "L1": {
+     "seats": 44,
+     "correct": 44,
+     "accuracy": 1.0
+    },
+    "L2": {
+     "seats": 44,
+     "correct": 44,
+     "accuracy": 1.0
+    },
+    "L3": {
+     "seats": 44,
+     "correct": 44,
+     "accuracy": 1.0
+    },
+    "L4": {
+     "seats": 44,
+     "correct": 44,
+     "accuracy": 1.0
+    },
+    "R1": {
+     "seats": 44,
+     "correct": 44,
+     "accuracy": 1.0
+    },
+    "R2": {
+     "seats": 44,
+     "correct": 44,
+     "accuracy": 1.0
+    },
+    "R3": {
+     "seats": 44,
+     "correct": 44,
+     "accuracy": 1.0
+    },
+    "R4": {
+     "seats": 44,
+     "correct": 44,
+     "accuracy": 1.0
+    }
+   }
+  },
+  "partial": {
+   "all": {
+    "seats": 960,
+    "correct": 958,
+    "accuracy": 0.9979
+   },
+   "per_row": {
+    "row 1": {
+     "seats": 240,
+     "correct": 240,
+     "accuracy": 1.0
+    },
+    "row 2": {
+     "seats": 240,
+     "correct": 240,
+     "accuracy": 1.0
+    },
+    "row 3": {
+     "seats": 240,
+     "correct": 240,
+     "accuracy": 1.0
+    },
+    "row 4": {
+     "seats": 240,
+     "correct": 238,
+     "accuracy": 0.9917
+    }
+   },
+   "per_bench": {
+    "L1": {
+     "seats": 120,
+     "correct": 120,
+     "accuracy": 1.0
+    },
+    "L2": {
+     "seats": 120,
+     "correct": 120,
+     "accuracy": 1.0
+    },
+    "L3": {
+     "seats": 120,
+     "correct": 120,
+     "accuracy": 1.0
+    },
+    "L4": {
+     "seats": 120,
+     "correct": 118,
+     "accuracy": 0.9833
+    },
+    "R1": {
+     "seats": 120,
+     "correct": 120,
+     "accuracy": 1.0
+    },
+    "R2": {
+     "seats": 120,
+     "correct": 120,
+     "accuracy": 1.0
+    },
+    "R3": {
+     "seats": 120,
+     "correct": 120,
+     "accuracy": 1.0
+    },
+    "R4": {
+     "seats": 120,
+     "correct": 120,
+     "accuracy": 1.0
+    }
+   }
+  },
+  "empty": {
+   "all": {
+    "seats": 64,
+    "correct": 64,
+    "accuracy": 1.0
+   },
+   "per_row": {
+    "row 1": {
+     "seats": 16,
+     "correct": 16,
+     "accuracy": 1.0
+    },
+    "row 2": {
+     "seats": 16,
+     "correct": 16,
+     "accuracy": 1.0
+    },
+    "row 3": {
+     "seats": 16,
+     "correct": 16,
+     "accuracy": 1.0
+    },
+    "row 4": {
+     "seats": 16,
+     "correct": 16,
+     "accuracy": 1.0
+    }
+   },
+   "per_bench": {
+    "L1": {
+     "seats": 8,
+     "correct": 8,
+     "accuracy": 1.0
+    },
+    "L2": {
+     "seats": 8,
+     "correct": 8,
+     "accuracy": 1.0
+    },
+    "L3": {
+     "seats": 8,
+     "correct": 8,
+     "accuracy": 1.0
+    },
+    "L4": {
+     "seats": 8,
+     "correct": 8,
+     "accuracy": 1.0
+    },
+    "R1": {
+     "seats": 8,
+     "correct": 8,
+     "accuracy": 1.0
+    },
+    "R2": {
+     "seats": 8,
+     "correct": 8,
+     "accuracy": 1.0
+    },
+    "R3": {
+     "seats": 8,
+     "correct": 8,
+     "accuracy": 1.0
+    },
+    "R4": {
+     "seats": 8,
+     "correct": 8,
+     "accuracy": 1.0
+    }
+   }
+  }
+ },
+ "confusion": {
+  "OCCUPIED->OCCUPIED": 738,
+  "VACANT->OCCUPIED": 2,
+  "VACANT->VACANT": 636
+ },
+ "errors": [
+  {
+   "case": 18,
+   "set": "partial",
+   "variant": "strong JPEG compression",
+   "people": 15,
+   "bags": [
+    "A",
+    "B"
+   ],
+   "wrong": [
+    {
+     "seat": "L4-4",
+     "truth": "VACANT",
+     "predicted": "OCCUPIED"
+    }
+   ]
+  },
+  {
+   "case": 40,
+   "set": "partial",
+   "variant": "strong JPEG compression",
+   "people": 10,
+   "bags": [
+    "A"
+   ],
+   "wrong": [
+    {
+     "seat": "L4-4",
+     "truth": "VACANT",
+     "predicted": "OCCUPIED"
+    }
+   ]
+  }
+ ]
+}
