@@ -23,6 +23,7 @@ DEFAULTS = {
         # Bag detector, chosen in step 5 (results/step5_bag_models): 22/22 small bags in the
         # test variants and the real bag in 6/6 photos at this threshold, no false bags.
         "item_model": "yolo26l.pt",
+        "item_model_cpu": "yolo26s.pt",          # without a GPU (the large one takes about 0.8 s per check there)
         "item_imgsz": 1280,
         "item_conf": 0.15,                       # bags score low: at 0.25 three of 22 are lost
         "item_classes": ["backpack", "handbag", "suitcase"],
@@ -30,6 +31,8 @@ DEFAULTS = {
     "pipeline": {
         "crop": True,                            # run the models on the seat area only (faster, slightly sharper)
         "crop_pad": [0.7, 1.3, 0.7, 0.35],       # left, top, right, bottom margin in seat widths
+        "max_fps": 10,                           # frames processed per second (0 = as fast as possible)
+        "camera_lost_after_s": 3.0,              # no frame for this long = status "camera_lost"
     },
     # Person-to-seat matching (detection/assign.py). Distances are in seat widths.
     "assign": {

@@ -77,21 +77,29 @@ def _prepare(img, max_dim, ignore_boxes_px):
     return gray, mask, scale
 
 
+def picture_features(img, ignore=None, max_dim: int = 1280, nfeatures: int = 5000):
+    """SIFT details of a picture: (points in full-size pixels, descriptors). Reusable."""
+    gray, mask, scale = _prepare(img, max_dim, ignore)
+    kp, desc = cv2.SIFT_create(nfeatures=nfeatures).detectAndCompute(gray, mask)
+    if desc is None or len(kp) < 8:
+        return np.zeros((0, 2), np.float32), None
+    return np.float32([k.pt for k in kp]) / scale, desc
+
+
 def estimate_view(ref_img, cur_img, ignore_ref=None, ignore_cur=None, max_dim: int = 1280,
-                  min_inliers: int = 30, min_ratio: float = 0.2) -> AlignReport:
+                  min_inliers: int = 30, min_ratio: float = 0.2, nfeatures: int = 5000,
+                  ref_features=None) -> AlignReport:
     """Find the homography that maps the reference picture onto the current one.
 
     ignore_ref / ignore_cur: boxes (x1, y1, x2, y2 px) to leave out, e.g. people or a
     clock overlay, because they are not fixed parts of the room.
+    ref_features: result of picture_features(ref_img, ...) to avoid recomputing it.
     """
     t0 = time.perf_counter()
     rep = AlignReport()
-    g1, m1, s1 = _prepare(ref_img, max_dim, ignore_ref)
-    g2, m2, s2 = _prepare(cur_img, max_dim, ignore_cur)
-    sift = cv2.SIFT_create(nfeatures=5000)
-    k1, d1 = sift.detectAndCompute(g1, m1)
-    k2, d2 = sift.detectAndCompute(g2, m2)
-    if d1 is None or d2 is None or len(k1) < 8 or len(k2) < 8:
+    p1, d1 = ref_features if ref_features is not None else picture_features(ref_img, ignore_ref, max_dim, nfeatures)
+    p2, d2 = picture_features(cur_img, ignore_cur, max_dim, nfeatures)
+    if d1 is None or d2 is None:
         rep.reason = "too few details in the picture to compare"
         return rep
     pairs = cv2.BFMatcher(cv2.NORM_L2).knnMatch(d1, d2, k=2)
@@ -100,8 +108,8 @@ def estimate_view(ref_img, cur_img, ignore_ref=None, ignore_cur=None, max_dim: i
     if len(good) < max(8, min_inliers):
         rep.reason = f"only {len(good)} matching details found"
         return rep
-    src = np.float32([k1[m.queryIdx].pt for m in good]) / s1
-    dst = np.float32([k2[m.trainIdx].pt for m in good]) / s2
+    src = p1[[m.queryIdx for m in good]]
+    dst = p2[[m.trainIdx for m in good]]
     method = getattr(cv2, "USAC_MAGSAC", cv2.RANSAC)
     H, inl = cv2.findHomography(src, dst, method, 3.0, maxIters=5000, confidence=0.999)
     rep.ms = (time.perf_counter() - t0) * 1000
@@ -139,7 +147,7 @@ def load_reference(cal: Calibration):
 
 
 def check_alignment(cal: Calibration, frame, ref_img=None, person_boxes=None, ignore_ref=None,
-                    extra_ignore=None, max_dim: int = 1280) -> AlignReport:
+                    extra_ignore=None, max_dim: int = 1280, nfeatures: int = 5000, ref_features=None) -> AlignReport:
     """Compare frame with the calibration's reference frame; report how far the seats moved."""
     if ref_img is None:
         ref_img = load_reference(cal)
@@ -149,7 +157,7 @@ def check_alignment(cal: Calibration, frame, ref_img=None, person_boxes=None, ig
     ignore_cur = list(person_boxes or []) + [[r[0] * w, r[1] * h, r[2] * w, r[3] * h] for r in (extra_ignore or [])]
     hr, wr = ref_img.shape[:2]
     ign_ref = list(ignore_ref or []) + [[r[0] * wr, r[1] * hr, r[2] * wr, r[3] * hr] for r in (extra_ignore or [])]
-    rep = estimate_view(ref_img, frame, ign_ref, ignore_cur, max_dim)
+    rep = estimate_view(ref_img, frame, ign_ref, ignore_cur, max_dim, nfeatures=nfeatures, ref_features=ref_features)
     if rep.ok:
         now = cal.seats(w, h)
         new = cal.with_view(rep.H_norm).seats(w, h)
@@ -165,10 +173,11 @@ class AutoAligner:
 
     Two tools, both cheap for the main loop:
 
-    * probe(frame)  - about 1 ms. Compares the top band of the picture (back wall,
-      ceiling, window: no people there) with the one from the last good check. A sudden
-      shift means the phone was bumped: a full check is started at once.
-    * submit(frame, person_boxes) - starts a full check in the background (about 0.3 s
+    * probe(frame)  - a few ms, at most 4 times a second. Slides a small blurred copy
+      of the top band of the picture (back wall, ceiling, window: no people there) over
+      the one from the last good check. If it fits better somewhere else than in
+      place, the phone was bumped: a full check is started at once.
+    * submit(frame, person_boxes) - starts a full check in the background (under 1 s
       of CPU) when one is due: every check_every_s, or right after the probe fired.
 
     A correction is applied only when two full checks in a row agree, then
@@ -181,8 +190,8 @@ class AutoAligner:
 
     def __init__(self, cal: Calibration, on_update, check_every_s: float = 20.0, retry_s: float = 2.0,
                  tolerance: float = ALIGNED_TOLERANCE, max_shift: float = 3.0, extra_ignore=None, log=print,
-                 clock=time.monotonic, freeze_when_unsure: bool = True, probe_trigger: float = 0.003,
-                 probe_band: float = 0.3):
+                 clock=time.monotonic, freeze_when_unsure: bool = True, probe_band: float = 0.3,
+                 probe_every_s: float = 0.25, nfeatures: int = 3000):
         self.clock = clock            # replaceable so that tests can run on simulated time
         self.cal = cal
         self.ref = load_reference(cal)
@@ -192,8 +201,13 @@ class AutoAligner:
         self.extra_ignore = extra_ignore or []
         self.log = log
         self.freeze_when_unsure = freeze_when_unsure
-        self.probe_trigger, self.probe_band = probe_trigger, probe_band
+        self.probe_band, self.probe_every_s, self.nfeatures = probe_band, probe_every_s, nfeatures
         self.enabled = self.ref is not None
+        self._ref_features = None
+        if self.enabled:
+            hr, wr = self.ref.shape[:2]
+            ign = [[r[0] * wr, r[1] * hr, r[2] * wr, r[3] * hr] for r in self.extra_ignore]
+            self._ref_features = picture_features(self.ref, ign, nfeatures=nfeatures)
         self.last_report: AlignReport | None = None
         self.state = "unknown"        # aligned | corrected | misaligned | unknown
         self.corrections = 0
@@ -203,7 +217,8 @@ class AutoAligner:
         self._next = 0.0
         self._busy = False
         self._probe_ref = None
-        self._hann = None
+        self._probe_last = -1e9
+        self.probe_shift = 0.0        # last probe result, pixels
         self._lock = threading.Lock()
         if not self.enabled:
             log("[align] no reference frame: camera-movement checks are off")
@@ -219,31 +234,43 @@ class AutoAligner:
         return self.enabled and not self._busy and (self.clock() if now is None else now) >= self._next
 
     # ------------------------------------------------------------------ fast probe
+    PROBE_WIDTH = 480      # thumbnail width: one thumbnail pixel is about 3 picture pixels
+    PROBE_SEARCH = 10      # thumbnail pixels searched in every direction
+
     def _thumb(self, frame):
         h, w = frame.shape[:2]
         band = frame[:max(16, int(self.probe_band * h))]
-        tw = 320
-        th = max(16, int(round(band.shape[0] * tw / w)))
-        g = cv2.cvtColor(cv2.resize(band, (tw, th), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
-        g = cv2.GaussianBlur(g.astype(np.float32), (0, 0), 1.0)
-        # edge strength instead of brightness: a lighting change is not a movement
-        return cv2.magnitude(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1))
+        th = max(2 * self.PROBE_SEARCH + 16, int(round(band.shape[0] * self.PROBE_WIDTH / w)))
+        g = cv2.cvtColor(cv2.resize(band, (self.PROBE_WIDTH, th), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+        # blurred, so that compression noise and fine detail do not matter
+        return cv2.GaussianBlur(g.astype(np.float32), (0, 0), 1.5)
 
     def probe(self, frame) -> float:
-        """Apparent sudden shift of the picture in pixels. Starts a full check if it is large."""
-        if not self.enabled:
+        """Sudden shift of the picture, in pixels. Starts a full check if there is one.
+
+        Uses normalised correlation, which ignores brightness and contrast changes, so
+        lights going on or off do not look like movement.
+        """
+        if not self.enabled or self._probe_ref is None:
             return 0.0
+        now = self.clock()
+        if now - self._probe_last < self.probe_every_s:
+            return self.probe_shift
+        self._probe_last = now
         thumb = self._thumb(frame)
-        if self._probe_ref is None or self._probe_ref.shape != thumb.shape:
+        if thumb.shape != self._probe_ref.shape:
             return 0.0
-        if self._hann is None or self._hann.shape != thumb.shape:
-            self._hann = cv2.createHanningWindow((thumb.shape[1], thumb.shape[0]), cv2.CV_32F)
-        (dx, dy), _ = cv2.phaseCorrelate(self._probe_ref, thumb, self._hann)
-        shift = float(np.hypot(dx, dy)) * frame.shape[1] / thumb.shape[1]
-        if shift > self.probe_trigger * frame.shape[1] and not self._suspect and self._pending is None:
+        m = self.PROBE_SEARCH
+        res = cv2.matchTemplate(self._probe_ref, thumb[m:-m, m:-m], cv2.TM_CCOEFF_NORMED)
+        _, best, _, loc = cv2.minMaxLoc(res)
+        in_place = float(res[m, m])
+        dx, dy = loc[0] - m, loc[1] - m
+        moved = (abs(dx) + abs(dy) >= 1 and best - in_place > 0.01) or in_place < 0.5
+        self.probe_shift = float(np.hypot(dx, dy)) * frame.shape[1] / self.PROBE_WIDTH if moved else 0.0
+        if moved and not self._suspect and self._pending is None:
             self._suspect = True
-            self._next = self.clock()         # full check right away
-        return shift
+            self._next = now                  # full check right away
+        return self.probe_shift
 
     # ------------------------------------------------------------------ full check
     def submit(self, frame, person_boxes=None, block: bool = False):
@@ -263,7 +290,8 @@ class AutoAligner:
 
     def _work(self, frame, boxes):
         try:
-            rep = check_alignment(self.cal, frame, self.ref, boxes, extra_ignore=self.extra_ignore)
+            rep = check_alignment(self.cal, frame, self.ref, boxes, extra_ignore=self.extra_ignore,
+                                  nfeatures=self.nfeatures, ref_features=self._ref_features)
             self.last_report = rep
             wait = self.check_every_s
             if not rep.ok:

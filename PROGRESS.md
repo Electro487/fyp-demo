@@ -47,7 +47,7 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 - [x] **Step 5 — Bags and the ITEM state.** Bag detection mapped to seats.
 - [x] **Step 6 — Smoothing over time.** Tracking, dwell time, seated check, hold on
   occlusion. Tested on a simulated sequence built from the images. Real clip later.
-- [ ] **Step 7 — Threaded pipeline.** Capture thread (latest frame only), inference
+- [x] **Step 7 — Threaded pipeline.** Capture thread (latest frame only), inference
   thread, headless option. fps and frame-to-state delay.
 - [ ] **Step 8 — Transport + backend.** Persistent WebSocket, change-only packets,
   snapshot on connect, detector auth token, backend reads the 32-seat layout from
@@ -56,18 +56,87 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 
 ## Current status
 
-**Next action:** Step 7 — the threaded detector. `detection/stream.py` (newest-frame
-sources) and `detection/align.py: AutoAligner` already exist. To do: rewrite
-`detection/detector.py` as the new entry point (capture thread → inference loop on the
-newest frame → sender hook), `--headless`, `--source`, `--max-fps`; write
-`tools/mjpeg_sim_server.py` (serves `results/step6_sim/sim.mp4` the way a phone's IP
-Webcam does) and `tools/bench_pipeline.py` (fps, ms per stage, delay from a frame
-arriving to its state change). Try the real phone stream if it is reachable. The old
-3-seat `detector.py` and `calibrate_zones.py` are replaced (they stay on `main`).
+**Next action:** Step 8 — transport and backend. `backend/main.py` (new protocol) and
+`detection/transport.py` (`Publisher`, `make_publisher`) are WRITTEN BUT NOT TESTED.
+To do: `tests/test_backend.py` (token refused / accepted, snapshot on connect, change
+packets, bad packets, detector replaced, detector gone → status); `PROTOCOL.md`;
+`tools/viewer_client.py`, `tools/fake_detector.py`, `tools/measure_latency.py`;
+an end-to-end run (fake phone → detector → local backend → viewer); add
+`backend.ws_url` to settings; delete `config/seats_config.json`; update `Procfile`,
+`railway.json`, requirements; write the exact Railway steps.
 
 ## Log
 
 (Each finished step adds an entry here: what was built, test numbers, decisions.)
+
+### Step 7 — done (2026-11-17)
+
+Built:
+- `detection/detector.py` — the new entry point (replaces the 3-seat one; the old
+  `calibrate_zones.py` is deleted, both stay on `main`). A reader thread keeps the
+  newest frame, this loop processes it, hands changes to the sender, and runs the
+  camera-moved check in the background. `--headless`, `--source`, `--max-fps`,
+  `--no-send`, `--seconds`, `--device`. Status: `live`, `camera_lost`, `misaligned`.
+  One log line per change (one summary line when many seats change at once).
+- `detection/winperf.py` — asks Windows not to throttle the detector as a background
+  program (power throttling off, priority one step up, 1 ms timers).
+- `tools/mjpeg_sim_server.py` — a stand-in phone: serves a video file as an MJPEG
+  stream in IP Webcam's format, in real time, 30 frames per second, each frame stamped
+  with its send time. `tools/bench_pipeline.py`, `tools/record_clip.py` (records the
+  raw phone stream to a clip for the field test), `tests/test_stream.py`.
+- Settings: `pipeline.max_fps` (10), `pipeline.camera_lost_after_s`, small bag model
+  on CPU (`model.item_model_cpu`).
+
+Problems found by the live test, and fixed:
+1. The picture fell 1.7 s behind the stream at full speed. The reader thread was
+   starved by the inference thread and frames queued in the network buffers. Now it
+   reads in 1 MB pieces, the thread hand-over time is 1 ms instead of 5 ms, and only
+   the newest complete frame is ever kept. Stream delay after the fix: under 1 ms.
+2. The fast camera-moved probe (phase correlation) raised false alarms every 2 s on
+   compressed video, freezing the seat states half the time. Replaced by a normalised
+   template match on a blurred thumbnail: 0 px on lighting / noise / JPEG changes,
+   notices a 6 px nudge.
+3. The full camera check took 0.85 s inside the detector (OpenCV runs on one thread
+   there). The reference frame's features are now computed once: 0.35 s.
+4. With a frame-rate cap the loop took a frame that had been waiting. It now sleeps
+   until just before its slot and takes the next frame to arrive.
+5. A camera stream must never go through a system proxy: `trust_env = False`.
+
+Tests:
+- `venv\Scripts\python.exe tests\test_stream.py` → 7/7 (MJPEG parsing with and
+  without length headers and in tiny pieces, junk between frames, failover to the
+  next source, file playback in real time, a real local HTTP stream).
+- `venv\Scripts\python.exe tools\bench_pipeline.py --cpu` → `results/step7_bench/`.
+  Speed per frame on this laptop when it is free (RTX 5050):
+  people 30.9 ms + seat logic 1.6 ms = **32.5 ms, up to 30.8 frames per second**.
+  The bag check adds 29 ms once a second. Without a GPU (small models): 343 ms per
+  frame, 2.9 frames per second.
+- Live run: stand-in phone (30 fps, 1448x1086) → detector, whole 126 s clip:
+  - 16 of 16 true changes reported, 0 unexpected changes, camera bump corrected.
+    The same in every run.
+  - Delay from the moment in the video to the detector's report: person arrives
+    2.0-2.1 s, person leaves 4.6-4.7 s (back row up to 5.8 s), bag 4.4-4.9 s. Almost
+    all of it is the deliberate waiting time of the seat logic.
+  - **Frame-to-state delay** (frame arrives → seat states updated), capped at 10 fps:
+    median 43 ms, 95 % under 78 ms on a free machine
+    (`results/step7_bench/earlier_run_free_machine.txt`). At full speed: median
+    58 ms, 95 % under 142 ms.
+- `detector.py --source <AI image> --headless --no-send --seconds 7` → 25 OCCUPIED
+  after 2 s, 2 ITEM after 5 s. The window drawing was checked as a saved picture
+  (`results/step7_bench/img/render.jpg`): states, seat ids on people, counts, status.
+- `tests\test_logic.py` 22/22, `tests\test_layout.py` 9/9, `tools\test_alignment.py` 42/42.
+
+Decisions and limits:
+- Default cap `max_fps` 10: seat states need seconds anyway, and it leaves the laptop
+  cooler. Set 0 for full speed.
+- TIMING CAVEAT: during this step the laptop was also running a game client. Its
+  speed swung by a factor of up to 7 from minute to minute. `summary.json` holds the
+  last run, taken under that load (frame-to-state median 85 ms at 10 fps, 69 ms at
+  full speed). Every result carries a `machine_probe_ms` (about 90 = free). The seat
+  results were identical in all runs; only the milliseconds moved.
+- NOT TESTED: the real phone stream (the phones were not streaming when this ran:
+  192.168.1.78 / .71 / .67 port 8080 closed). The reader was tested against the
+  stand-in server only. The live window (`cv2.imshow`, keys) was not exercised.
 
 ### Step 6 — done (2026-11-17), tested on a SIMULATED clip only
 

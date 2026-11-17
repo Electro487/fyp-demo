@@ -96,6 +96,7 @@ class Engine:
         person_conf: float = 0.20,
         person_model_cpu: str | None = None,
         item_model: str | None = None,
+        item_model_cpu: str | None = None,
         item_imgsz: int = 1280,
         item_conf: float = 0.25,
         item_classes=BAG_CLASSES,
@@ -122,7 +123,10 @@ class Engine:
         if self.device == "cpu" and person_model_cpu and person_model_cpu != person_model:
             print(f"[engine] no GPU: using the smaller model {person_model_cpu} instead of {person_model}")
             person_model = person_model_cpu
+        if self.device == "cpu" and item_model and item_model_cpu:
+            item_model = item_model_cpu
         self.person_model = person_model
+        self.item_model = item_model
         self.person_net = YOLO(resolve_weights(person_model))
         self.is_pose = self.person_net.task == "pose"
         self.item_net = YOLO(resolve_weights(item_model)) if item_model else None

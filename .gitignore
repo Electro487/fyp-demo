@@ -39,3 +39,6 @@ config/*.bak.json
 
 # Cached test scenes (cut-outs of the test pictures)
 results/cache/
+
+# Recorded test clips (they show people)
+clips/

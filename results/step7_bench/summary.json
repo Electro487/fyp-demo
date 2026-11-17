@@ -1,0 +1,127 @@
+{
+ "machine_probe_ms_at_start": 91,
+ "stages_gpu": {
+  "machine_probe_ms": 88,
+  "device": "0",
+  "person_model": "yolo26l-pose.pt",
+  "bag_model": "yolo26l.pt",
+  "frames": 120,
+  "people_ms": 30.9,
+  "seat_logic_ms": 1.6,
+  "bag_ms_when_it_runs": 29.0,
+  "total_ms_normal_frame": 32.5,
+  "total_ms_frame_with_bag_check": 61.8,
+  "max_fps": 30.8
+ },
+ "stages_cpu": {
+  "machine_probe_ms": 93,
+  "device": "cpu",
+  "person_model": "yolo26s-pose.pt",
+  "bag_model": "yolo26s.pt",
+  "frames": 12,
+  "people_ms": 339.0,
+  "seat_logic_ms": 2.2,
+  "bag_ms_when_it_runs": 294.6,
+  "total_ms_normal_frame": 342.8,
+  "total_ms_frame_with_bag_check": 614.0,
+  "max_fps": 2.9
+ },
+ "live": [
+  {
+   "machine_probe_ms": [
+    91,
+    95
+   ],
+   "max_fps_setting": 0,
+   "stream_sent_fps": 30,
+   "stream_received_fps": 27.1,
+   "stream_longest_gap_ms": 403,
+   "frames": 2191,
+   "frames_held": 49,
+   "processed_fps": 16.8,
+   "stream_delay_ms_median": 0.7,
+   "stream_delay_ms_p95": 1.6,
+   "process_ms_median": 36.4,
+   "pickup_ms_median": 23.6,
+   "pickup_ms_p95": 55.8,
+   "frame_to_state_ms_median": 68.9,
+   "frame_to_state_ms_p95": 130.0,
+   "frame_to_state_ms_max": 346.8,
+   "changes_reported": 31,
+   "true_changes": 16,
+   "true_changes_missed": 0,
+   "event_delay": {
+    "person arrives": {
+     "count": 9,
+     "missed": 0,
+     "median_s": 2.08,
+     "max_s": 2.13
+    },
+    "person leaves": {
+     "count": 5,
+     "missed": 0,
+     "median_s": 4.69,
+     "max_s": 5.57
+    },
+    "bag appears / removed": {
+     "count": 2,
+     "missed": 0,
+     "median_s": 4.43,
+     "max_s": 4.43
+    }
+   },
+   "unexpected_changes": [],
+   "camera_check": [
+    "[align] camera moved by 33 px on average: seat layout corrected"
+   ]
+  },
+  {
+   "machine_probe_ms": [
+    90,
+    98
+   ],
+   "max_fps_setting": 10,
+   "stream_sent_fps": 30,
+   "stream_received_fps": 21.5,
+   "stream_longest_gap_ms": 268,
+   "frames": 1008,
+   "frames_held": 35,
+   "processed_fps": 7.7,
+   "stream_delay_ms_median": 0.9,
+   "stream_delay_ms_p95": 2.1,
+   "process_ms_median": 73.2,
+   "pickup_ms_median": 10.7,
+   "pickup_ms_p95": 21.3,
+   "frame_to_state_ms_median": 84.9,
+   "frame_to_state_ms_p95": 176.1,
+   "frame_to_state_ms_max": 362.2,
+   "changes_reported": 31,
+   "true_changes": 16,
+   "true_changes_missed": 0,
+   "event_delay": {
+    "person arrives": {
+     "count": 9,
+     "missed": 0,
+     "median_s": 2.08,
+     "max_s": 2.18
+    },
+    "person leaves": {
+     "count": 5,
+     "missed": 0,
+     "median_s": 4.57,
+     "max_s": 5.76
+    },
+    "bag appears / removed": {
+     "count": 2,
+     "missed": 0,
+     "median_s": 4.84,
+     "max_s": 4.96
+    }
+   },
+   "unexpected_changes": [],
+   "camera_check": [
+    "[align] camera moved by 33 px on average: seat layout corrected"
+   ]
+  }
+ ]
+}
