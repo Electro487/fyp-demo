@@ -1,0 +1,38 @@
+{
+ "backend": "this machine (uvicorn, own process)",
+ "viewers": 5,
+ "changes": 200,
+ "deliveries": 1000,
+ "lost": 0,
+ "gaps_in_numbering": 0,
+ "latency_ms": {
+  "median": 1.49,
+  "p95": 3.19,
+  "max": 6.78,
+  "min": 0.6
+ },
+ "delta_bytes": {
+  "median": 66,
+  "max": 66
+ },
+ "snapshot_bytes": 407,
+ "all_viewers_have_the_right_final_state": true,
+ "sender_packets": 200,
+ "wrong_token": {
+  "connected": false,
+  "message": "[backend] not connected (the backend refused the token: DETECTOR_TOKEN here and on the backend must be the same). Seat detection continues; retrying.",
+  "backend_untouched": true
+ },
+ "backend_outage": {
+  "changes_while_backend_was_down": {
+   "L1-4": 2,
+   "R1-2": 1,
+   "R4-3": 1
+  },
+  "sender_reconnected": true,
+  "seconds_until_reconnected": 1.1,
+  "old_viewers_right_after_reconnect": true,
+  "new_viewer_right": true,
+  "sender_connects": 2
+ }
+}

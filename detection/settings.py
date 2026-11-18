@@ -65,6 +65,12 @@ DEFAULTS = {
     "stream": {
         "urls": [],
     },
+    # Where the seat states are sent (detection/transport.py, packets in PROTOCOL.md).
+    # The token is NOT kept here: it comes from DETECTOR_TOKEN or the .env file.
+    "backend": {
+        "ws_url": "",                    # e.g. wss://your-app.up.railway.app (empty = keep the states local)
+        "heartbeat_s": 3.0,              # "still here" packet when nothing changed for this long
+    },
 }
 
 

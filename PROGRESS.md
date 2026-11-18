@@ -49,25 +49,133 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
   occlusion. Tested on a simulated sequence built from the images. Real clip later.
 - [x] **Step 7 — Threaded pipeline.** Capture thread (latest frame only), inference
   thread, headless option. fps and frame-to-state delay.
-- [ ] **Step 8 — Transport + backend.** Persistent WebSocket, change-only packets,
+- [x] **Step 8 — Transport + backend.** Persistent WebSocket, change-only packets,
   snapshot on connect, detector auth token, backend reads the 32-seat layout from
   config, protocol doc, latency script. Railway fix or exact instructions.
 - [ ] **Step 9 — Field test on real video.** Needs the user's recording. Not started.
 
 ## Current status
 
-**Next action:** Step 8 — transport and backend. `backend/main.py` (new protocol) and
-`detection/transport.py` (`Publisher`, `make_publisher`) are WRITTEN BUT NOT TESTED.
-To do: `tests/test_backend.py` (token refused / accepted, snapshot on connect, change
-packets, bad packets, detector replaced, detector gone → status); `PROTOCOL.md`;
-`tools/viewer_client.py`, `tools/fake_detector.py`, `tools/measure_latency.py`;
-an end-to-end run (fake phone → detector → local backend → viewer); add
-`backend.ws_url` to settings; delete `config/seats_config.json`; update `Procfile`,
-`railway.json`, requirements; write the exact Railway steps.
+**Next action:** both need the user.
+1. **Deploy the backend** (user's Railway account, and a push): follow `DEPLOY.md`.
+   Then `venv\Scripts\python.exe tools\measure_latency.py --url wss://fyp-demo-production-5c42.up.railway.app`
+   gives the real network delay (`results/step8_latency/remote.json`); add it to the
+   step 8 log.
+2. **Step 9 — field test.** Needs a real clip: phone mounted in the classroom,
+   `venv\Scripts\python.exe tools\record_clip.py --seconds 180 --out clips\class_test1.mp4`
+   while people sit down, leave, leave bags. Then calibrate on that view
+   (`detection\calibrate_layout.py`), write a truth file in the `results/step6_sim/truth.json`
+   format, run `tools\eval_sequence.py` on it, and settle the step 6 hard case
+   (standing at a seat) with `PersonInfo.below` / `assign.max_below_desk`.
 
 ## Log
 
 (Each finished step adds an entry here: what was built, test numbers, decisions.)
+
+### Step 8 — done (2026-11-18), on this computer only (Railway not deployed)
+
+Built:
+- `backend/main.py` — the new backend (the 3-seat one stays on `main`). Holds the 32
+  seat states from `config/layout.json` in memory. Detector WebSocket `/ws/detector`:
+  Bearer token, then hello (room + protocol version) → welcome, then snapshot / delta /
+  status / heartbeat; 12 s of silence = offline; a newer connection replaces the older.
+  Viewer WebSocket `/ws/seats`: snapshot on connect, then numbered change packets and
+  status packets; a viewer that falls behind is disconnected, never skipped. HTTP
+  `/health`, `/api/layout`, `/api/seats`. No video.
+- `detection/transport.py` — the detector's sender (`Publisher`): its own thread, one
+  persistent WebSocket, after every (re)connect the full state then the status,
+  heartbeat every 3 s, refusals explained in the log (token, room). `ws_base` /
+  `detector_url` accept any usual address form.
+- `detection/detector.py` — sends its first full state only after 6 s of watching
+  (status `starting` until then), and the states before the status.
+- `PROTOCOL.md` (packet format), `DEPLOY.md` (exact Railway steps).
+- Deployment: `Dockerfile` (Python 3.14, `CMD ["python", "main.py"]`), `railway.json`
+  (Dockerfile builder, healthcheck `/health`, restart on failure), `Procfile`,
+  `requirements.txt` with exact versions, `main.py` reads PORT itself.
+- Tools: `tools/viewer_client.py`, `tools/fake_detector.py`, `tools/measure_latency.py`,
+  `tools/e2e_local.py`, `tools/test_detector_restart.py`, `tools/check_deploy.py`,
+  `tools/_net.py`. Tests: `tests/test_backend.py`, `tests/test_transport.py`.
+- Settings: `backend.ws_url` (the Railway address in `config/settings.json`),
+  `backend.heartbeat_s`. Token only in the environment or `.env`.
+  `config/seats_config.json` deleted. `images/` added to `.gitignore`.
+
+Problems found while testing, and fixed:
+1. A restarted detector blanked the seat map. It sent its states on the first frame,
+   when every seat is still VACANT, so viewers saw every occupied seat go empty until
+   the detector had watched long enough. Measured with the old behaviour: all 27
+   occupied/bag seats VACANT at 0.6 s while the status said `live`, people back after
+   3.0 s, bags after 6.0 s (71.7 wrong seat-seconds). Now: no change at all on the
+   viewer (0 wrong seat-seconds).
+2. The backend reported `live` as soon as a detector connected, before it had said
+   anything. Now only the detector's own status packets change it.
+3. Stopping the detector lost its last changes: once `close()` was called the sender
+   quit after one more packet. 19 of 20 changes queued just before `close()` never
+   arrived (5 of 5 trials). Now everything queued is sent first.
+4. Anyone with the token could write without saying which room or protocol version.
+   Now hello must come first; a refused connection disturbs no running detector.
+5. The HTTP handlers ran in a thread pool next to the event loop that changes the
+   states. Now they run on the event loop.
+6. With 500 viewers a new one got HTTP 403 (looks permanent). Now close code 1013.
+7. Railway: the start command needed a shell to expand `$PORT`, and the Python version
+   was Railway's choice (websockets 17 needs 3.11+). Now a Dockerfile.
+
+Tests:
+- `venv\Scripts\python.exe tests\test_backend.py` → 13/13. Token, hello first,
+  wrong room/version refused, snapshot then numbered deltas, no packet when nothing
+  changed, bad packets rejected and change nothing, status only from the detector,
+  restarted detector keeps the last states, replacement (4000) and a failed hello
+  disturbs nothing, viewer limit, read-only viewers, silent detector dropped. Sizes:
+  snapshot 407 bytes, one changed seat 64 bytes, 31 seats at once 334 bytes.
+- `venv\Scripts\python.exe tests\test_transport.py` → 7/7, against a real backend
+  process: order `starting` → states → `live`, wrong token and wrong room explained,
+  changes made while the backend was down are there when it is back, `close()` sends
+  everything queued, heartbeats.
+- `venv\Scripts\python.exe tools\e2e_local.py` → stand-in phone → detector → backend
+  (own process) → viewer, whole 126 s clip (`results/step8_e2e/summary.json`):
+  - **16 of 16 true changes reached the viewer.** Event in the video → viewer:
+    person arrives median 1.96 s (max 2.05), leaves 4.56 s (max 5.55), bag 4.98 s
+    (max 5.08).
+  - Hop detector → backend → viewer: median 0.7 ms, max 1.2 ms. 16 change packets,
+    1166 bytes in total, 0 numbering gaps. Camera bump corrected.
+  - Detector: 9.5 fps (cap 10), frame-to-state median 45.6 ms, 95 % under 89.7 ms.
+  - Final state wrong only on L3-3: the known hard case at the end of the clip (step 6).
+- `venv\Scripts\python.exe tools\measure_latency.py --local` → 200 changes to 5
+  viewers: 0 lost, 0 numbering gaps, detector → viewer median 1.5 ms, 95 % under
+  3.2 ms, worst 6.8 ms. Wrong token refused and explained, nothing changed. Backend
+  stopped and started again: the 3 changes made meanwhile were there 1.1 s later.
+- `venv\Scripts\python.exe tools\test_detector_restart.py` → the numbers in problem 1
+  (`results/step8_restart/summary.json`). After a restart the viewer sees `starting`
+  for about 7 s, then `live` with unchanged seats.
+- `venv\Scripts\python.exe tools\check_deploy.py` → 7/7: only the files the
+  Dockerfile copies, a clean Python 3.14.5 environment, `pip install -r requirements.txt`,
+  `python main.py` answering after 2.4 s (`results/step8_deploy_check/summary.json`).
+- By hand: `tools\viewer_client.py` + `tools\fake_detector.py` against a local backend
+  (map, one 208-byte packet for the start state, then 64-65 bytes per change).
+  `detection\detector.py --source <AI image> --calibration config\calibration.ai_test.json --settings <file with backend.ws_url> --headless --seconds 12`
+  with the token in the environment: the viewer saw `starting` after 1.1 s, then one
+  packet with 25 OCCUPIED + 2 ITEM and `live` at 23.2 s (model loading is most of
+  that), `offline` after the stop. Final state = ground truth.
+- `tests\test_logic.py` 22/22, `tests\test_layout.py` 9/9, `tests\test_stream.py` 7/7,
+  `tools\test_alignment.py` 42/42.
+
+Decisions and limits:
+- **Railway is NOT deployed** and the cause of the old failures is not confirmed (the
+  deploy logs need the user's account; no railway CLI here). Deploying needs a push of
+  `feature/32-seats` (or a merge to `main`), which is the user's call. `DEPLOY.md`
+  has the steps and what to look for in the logs.
+- The backend keeps states in memory only. After a backend restart viewers see
+  `updated: null` and `offline` until the detector reconnects (within 5 s).
+- One detector at a time: a second sender with the token pushes the first off, and
+  they keep alternating. Run the test tools against the deployed backend only while
+  the real detector is off (`DEPLOY.md`).
+- After the detector starts, viewers get its states about 6 s after it starts
+  watching (plus model loading). Until then they see the last known states and `starting`.
+- `frontend/` (the old 3-seat 3D page) still speaks the old protocol and does not
+  work with this backend. A new seat map is "not now"; it should be built on `PROTOCOL.md`.
+- NOT TESTED: the Docker build itself (Docker not running), Linux, Railway's network,
+  the real phone stream.
+- Timing caveat: during this session the CPU was about half busy with other programs
+  (WhatsApp, the audio service, a browser). The timings above were taken under that load.
 
 ### Step 7 — done (2026-11-17)
 

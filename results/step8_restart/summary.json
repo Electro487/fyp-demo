@@ -1,0 +1,112 @@
+{
+ "picture": "aeb6d06a-8bd5-427e-ae50-4d2545d0aa70.png",
+ "truth": {
+  "OCCUPIED": 25,
+  "ITEM": 2,
+  "VACANT": 5
+ },
+ "note": "Run 1 starts from a fresh backend that has no data yet (all seats 0, 'updated' null), so its wrong seat-seconds are the wait for the first states, not wrong live states. Runs 2 and 3 start with the right states on the viewer.",
+ "runs": {
+  "1_first_start": {
+   "change_packets": [
+    {
+     "t": 6.9,
+     "seats": 27,
+     "to_vacant": 0
+    }
+   ],
+   "status_changes": [
+    {
+     "t": 0.02,
+     "detector": "starting"
+    },
+    {
+     "t": 6.9,
+     "detector": "live"
+    },
+    {
+     "t": 10.43,
+     "detector": "offline"
+    }
+   ],
+   "wrong_seat_seconds": 186.4,
+   "most_seats_wrong_at_once": 27,
+   "wrong_at_end": [],
+   "settle_s": 6.0,
+   "detector_frames": 100,
+   "detector_log": [
+    "[backend] connected to ws://127.0.0.1:59132/ws/detector",
+    "[detector] status: live"
+   ]
+  },
+  "2_restart_now": {
+   "change_packets": [],
+   "status_changes": [
+    {
+     "t": 0.01,
+     "detector": "starting"
+    },
+    {
+     "t": 7.35,
+     "detector": "live"
+    },
+    {
+     "t": 10.86,
+     "detector": "offline"
+    }
+   ],
+   "wrong_seat_seconds": 0.0,
+   "most_seats_wrong_at_once": 0,
+   "wrong_at_end": [],
+   "settle_s": 6.0,
+   "detector_frames": 99,
+   "detector_log": [
+    "[backend] connected to ws://127.0.0.1:59132/ws/detector",
+    "[detector] status: live"
+   ]
+  },
+  "3_restart_old_way": {
+   "change_packets": [
+    {
+     "t": 0.59,
+     "seats": 27,
+     "to_vacant": 27
+    },
+    {
+     "t": 3.03,
+     "seats": 25,
+     "to_vacant": 0
+    },
+    {
+     "t": 6.03,
+     "seats": 2,
+     "to_vacant": 0
+    }
+   ],
+   "status_changes": [
+    {
+     "t": 0.02,
+     "detector": "starting"
+    },
+    {
+     "t": 0.6,
+     "detector": "live"
+    },
+    {
+     "t": 10.53,
+     "detector": "offline"
+    }
+   ],
+   "wrong_seat_seconds": 71.7,
+   "most_seats_wrong_at_once": 27,
+   "wrong_at_end": [],
+   "settle_s": 0.0,
+   "detector_frames": 98,
+   "detector_log": [
+    "[backend] connected to ws://127.0.0.1:59132/ws/detector",
+    "[detector] status: live"
+   ]
+  }
+ },
+ "viewer_numbering_gaps": 0
+}

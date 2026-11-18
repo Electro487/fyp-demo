@@ -5,5 +5,8 @@
       "http://192.168.1.71:8080/video",
       0
     ]
+  },
+  "backend": {
+    "ws_url": "wss://fyp-demo-production-5c42.up.railway.app/ws/detector"
   }
 }

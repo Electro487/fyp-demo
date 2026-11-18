@@ -42,3 +42,6 @@ results/cache/
 
 # Recorded test clips (they show people)
 clips/
+
+# Test photos (personal pictures): the tests read them from disk, they are never committed
+images/

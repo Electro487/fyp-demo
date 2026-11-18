@@ -8,8 +8,12 @@
 How it runs:
   * a reader thread pulls frames from the phone and keeps only the newest one,
   * this loop takes the newest frame, finds people and bags, updates the 32 seat states,
-  * seat changes are handed to the sender (its own thread, never blocks this loop),
+  * seat changes are handed to the sender (its own thread, never blocks this loop);
+    the first full state is sent only once the states have settled (about 6 s of
+    watching), until then the status is "starting",
   * a background check notices if the camera moved and re-fits the seat layout.
+
+Status sent to the backend: starting, live, camera_lost, misaligned (see PROTOCOL.md).
 
 Needs config/calibration.json (make it once with detection\\calibrate_layout.py).
 Press Q in the window, or Ctrl+C, to stop.
@@ -96,7 +100,8 @@ class Stats:
 
 class Detector:
     def __init__(self, source, calibration, settings: dict | None = None, publisher=None, log=print,
-                 max_fps: float | None = None, device=None, engine: Engine | None = None):
+                 max_fps: float | None = None, device=None, engine: Engine | None = None,
+                 settle_s: float | None = None):
         # Let the stream reader thread get the interpreter quickly while this thread is
         # busy (default hand-over is 5 ms; the reader needs many small turns per frame).
         sys.setswitchinterval(0.001)
@@ -109,6 +114,18 @@ class Detector:
         pipe_cfg = self.settings.get("pipeline", {})
         self.max_fps = pipe_cfg.get("max_fps", 0) if max_fps is None else max_fps
         self.camera_lost_after = pipe_cfg.get("camera_lost_after_s", 3.0)
+        # Every seat starts VACANT and needs time to become OCCUPIED (occupy_after_s) or
+        # ITEM (item_after_s, checked once per item_every_s). Until that much watching
+        # is done, the states are not sent: after a restart the backend would otherwise
+        # show every occupied seat as empty for a few seconds.
+        if settle_s is None:
+            lg = self.settings.get("logic", {})
+            settle_s = max(lg.get("occupy_after_s", 2.0), lg.get("item_after_s", 5.0) + lg.get("item_every_s", 1.0))
+        self.settle_s = settle_s
+        self.watched_s = 0.0                     # seconds of frames whose seat states were not held
+        self._t_prev = None
+        if publisher is not None:
+            publisher.set_status("starting")
         a = self.settings.get("align", {})
         self.auto = None
         if a.get("enabled", True):
@@ -137,12 +154,16 @@ class Detector:
             if self.publisher is not None:
                 self.publisher.set_status(status)
 
+    @property
+    def settled(self) -> bool:
+        return self.watched_s >= self.settle_s
+
     def _current_status(self) -> str:
         if self.src.age() > self.camera_lost_after:
             return "camera_lost"
         if self.auto is not None and self.auto.state == "misaligned":
             return "misaligned"
-        return "live"
+        return "live" if self.settled else "starting"
 
     # ------------------------------------------------------------------ one frame
     def warmup(self, timeout: float = 10.0) -> bool:
@@ -180,20 +201,24 @@ class Detector:
             self.auto.probe(frame)
         hold = bool(self.auto is not None and self.auto.uncertain)
         res = self.pipe.process(frame, t_frame, hold=hold)
+        if not hold and self._t_prev is not None:  # counted the way the seat states count time
+            self.watched_s += min(self.pipe.states.cfg["max_dt_s"], max(0.0, t_frame - self._t_prev))
+        self._t_prev = t_frame
         if self.auto is not None and self.auto.due():
             self.auto.submit(frame, [p.box for p in res.persons])
         t1 = time.monotonic()
         self.stats.add(t1, (t0 - t_frame) * 1000, (t1 - t0) * 1000, (t1 - t_frame) * 1000, hold,
                        None if sent is None else (t_wall - sent) * 1000)
         self.last_result, self.last_frame = res, frame
-        self._set_status(self._current_status())
-        if self.publisher is not None:
+        if self.publisher is not None:             # states first, then the status: "live" arrives with right states
             ts_ms = int(t_wall * 1000)
             if not self._sent_snapshot:
-                self.publisher.set_snapshot(self.pipe.states.codes(), ts_ms)
-                self._sent_snapshot = True
+                if self.settled:
+                    self.publisher.set_snapshot(self.pipe.states.codes(), ts_ms)
+                    self._sent_snapshot = True
             elif res.changes:
                 self.publisher.send_changes({s: STATE_CODE[v] for s, v in res.changes}, ts_ms)
+        self._set_status(self._current_status())
         if res.changes:
             c = res.counts()
             stamp = time.strftime("%H:%M:%S", time.localtime(t_wall))

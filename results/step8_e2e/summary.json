@@ -1,0 +1,224 @@
+{
+ "clip_seconds": 126.0,
+ "true_changes": 16,
+ "seen_by_viewer": 16,
+ "event_to_viewer": {
+  "person arrives": {
+   "count": 9,
+   "missed": 0,
+   "median_s": 1.96,
+   "max_s": 2.048
+  },
+  "person leaves": {
+   "count": 5,
+   "missed": 0,
+   "median_s": 4.56,
+   "max_s": 5.553
+  },
+  "bag appears / removed": {
+   "count": 2,
+   "missed": 0,
+   "median_s": 4.98,
+   "max_s": 5.082
+  }
+ },
+ "hop_detector_to_viewer_ms": {
+  "median": 0.7,
+  "max": 1.2
+ },
+ "viewer_packets": {
+  "changes": 16,
+  "snapshots": 1,
+  "numbering_gaps": 0,
+  "bytes_total_changes": 1166
+ },
+ "viewer_final_state_wrong_seats": {
+  "L3-3": [
+   "OCCUPIED",
+   "VACANT"
+  ]
+ },
+ "backend": {
+  "detector": "live",
+  "seq": 16
+ },
+ "detector": {
+  "frames": 1242,
+  "frames_held": 33,
+  "processed_fps": 9.5,
+  "stream_delay_ms_median": 0.5,
+  "stream_delay_ms_p95": 1.0,
+  "process_ms_median": 36.8,
+  "pickup_ms_median": 7.4,
+  "pickup_ms_p95": 13.5,
+  "frame_to_state_ms_median": 45.6,
+  "frame_to_state_ms_p95": 89.7,
+  "frame_to_state_ms_max": 219.3
+ },
+ "sender": {
+  "packets": 53,
+  "connects": 1
+ },
+ "rows": [
+  {
+   "t": 5.0,
+   "seat": "L4-2",
+   "to": "OCCUPIED",
+   "from": "VACANT",
+   "hard_case": false,
+   "detector_s": 1.953,
+   "viewer_s": 1.954,
+   "hop_ms": 0.8
+  },
+  {
+   "t": 7.0,
+   "seat": "L1-2",
+   "to": "OCCUPIED",
+   "from": "VACANT",
+   "hard_case": false,
+   "detector_s": 2.047,
+   "viewer_s": 2.048,
+   "hop_ms": 0.6
+  },
+  {
+   "t": 9.0,
+   "seat": "R3-2",
+   "to": "OCCUPIED",
+   "from": "VACANT",
+   "hard_case": false,
+   "detector_s": 1.954,
+   "viewer_s": 1.955,
+   "hop_ms": 0.7
+  },
+  {
+   "t": 11.0,
+   "seat": "R2-3",
+   "to": "OCCUPIED",
+   "from": "VACANT",
+   "hard_case": false,
+   "detector_s": 1.958,
+   "viewer_s": 1.958,
+   "hop_ms": 0.6
+  },
+  {
+   "t": 11.0,
+   "seat": "R4-2",
+   "to": "OCCUPIED",
+   "from": "VACANT",
+   "hard_case": false,
+   "detector_s": 1.958,
+   "viewer_s": 1.958,
+   "hop_ms": 0.6
+  },
+  {
+   "t": 16.0,
+   "seat": "L2-3",
+   "to": "VACANT",
+   "from": "OCCUPIED",
+   "hard_case": false,
+   "detector_s": 4.556,
+   "viewer_s": 4.557,
+   "hop_ms": 0.5
+  },
+  {
+   "t": 18.0,
+   "seat": "L4-1",
+   "to": "VACANT",
+   "from": "OCCUPIED",
+   "hard_case": false,
+   "detector_s": 5.552,
+   "viewer_s": 5.553,
+   "hop_ms": 0.9
+  },
+  {
+   "t": 48.0,
+   "seat": "R2-1",
+   "to": "ITEM",
+   "from": "OCCUPIED",
+   "hard_case": false,
+   "detector_s": 4.535,
+   "viewer_s": 4.536,
+   "hop_ms": 0.7
+  },
+  {
+   "t": 58.0,
+   "seat": "L1-4",
+   "to": "OCCUPIED",
+   "from": "VACANT",
+   "hard_case": false,
+   "detector_s": 2.042,
+   "viewer_s": 2.043,
+   "hop_ms": 0.7
+  },
+  {
+   "t": 60.0,
+   "seat": "R4-3",
+   "to": "OCCUPIED",
+   "from": "VACANT",
+   "hard_case": false,
+   "detector_s": 2.014,
+   "viewer_s": 2.015,
+   "hop_ms": 1.2
+  },
+  {
+   "t": 62.0,
+   "seat": "L3-3",
+   "to": "VACANT",
+   "from": "OCCUPIED",
+   "hard_case": false,
+   "detector_s": 5.116,
+   "viewer_s": 5.117,
+   "hop_ms": 0.8
+  },
+  {
+   "t": 82.0,
+   "seat": "L2-2",
+   "to": "OCCUPIED",
+   "from": "VACANT",
+   "hard_case": false,
+   "detector_s": 1.954,
+   "viewer_s": 1.955,
+   "hop_ms": 0.9
+  },
+  {
+   "t": 84.0,
+   "seat": "R1-1",
+   "to": "VACANT",
+   "from": "OCCUPIED",
+   "hard_case": false,
+   "detector_s": 4.061,
+   "viewer_s": 4.062,
+   "hop_ms": 0.8
+  },
+  {
+   "t": 88.0,
+   "seat": "R4-4",
+   "to": "ITEM",
+   "from": "VACANT",
+   "hard_case": false,
+   "detector_s": 4.879,
+   "viewer_s": 4.879,
+   "hop_ms": 0.6
+  },
+  {
+   "t": 90.0,
+   "seat": "L3-4",
+   "to": "VACANT",
+   "from": "ITEM",
+   "hard_case": false,
+   "detector_s": 5.081,
+   "viewer_s": 5.082,
+   "hop_ms": 0.5
+  },
+  {
+   "t": 96.0,
+   "seat": "R2-1",
+   "to": "OCCUPIED",
+   "from": "ITEM",
+   "hard_case": false,
+   "detector_s": 1.949,
+   "viewer_s": 1.95,
+   "hop_ms": 0.5
+  }
+ ]
+}
