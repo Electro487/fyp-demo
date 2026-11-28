@@ -7,6 +7,6 @@
     ]
   },
   "backend": {
-    "ws_url": "ws://localhost:8000/ws/detector"
+    "ws_url": "wss://fyp-demo-70f8.onrender.com/ws/detector"
   }
 }
