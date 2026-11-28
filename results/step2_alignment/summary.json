@@ -4,7 +4,7 @@
  "worst_error_seat_widths": 0.002,
  "pass_limit_seat_widths": 0.05,
  "background_checker_ok": true,
- "median_ms": 971.2,
+ "median_ms": 1555.4,
  "rows": [
   {
    "reference": "reference with people",
@@ -21,7 +21,7 @@
    "shift_px_max": 0.0,
    "shift_seat_max": 0.0,
    "aligned": true,
-   "ms": 461.8,
+   "ms": 703.7,
    "error_seat_max": 0.0,
    "error_px_max": 0.0,
    "pass": true
@@ -41,7 +41,7 @@
    "shift_px_max": 0.1,
    "shift_seat_max": 0.001,
    "aligned": true,
-   "ms": 679.3,
+   "ms": 694.8,
    "error_seat_max": 0.0007,
    "error_px_max": 0.11,
    "pass": true
@@ -61,7 +61,7 @@
    "shift_px_max": 0.1,
    "shift_seat_max": 0.0,
    "aligned": true,
-   "ms": 586.3,
+   "ms": 521.0,
    "error_seat_max": 0.0003,
    "error_px_max": 0.05,
    "pass": true
@@ -81,7 +81,7 @@
    "shift_px_max": 14.4,
    "shift_seat_max": 0.218,
    "aligned": false,
-   "ms": 1122.9,
+   "ms": 1493.2,
    "error_seat_max": 0.0008,
    "error_px_max": 0.1,
    "pass": true
@@ -101,7 +101,7 @@
    "shift_px_max": 14.4,
    "shift_seat_max": 0.218,
    "aligned": false,
-   "ms": 1157.3,
+   "ms": 1677.9,
    "error_seat_max": 0.0006,
    "error_px_max": 0.08,
    "pass": true
@@ -121,7 +121,7 @@
    "shift_px_max": 14.4,
    "shift_seat_max": 0.218,
    "aligned": false,
-   "ms": 1108.4,
+   "ms": 2540.2,
    "error_seat_max": 0.0005,
    "error_px_max": 0.05,
    "pass": true
@@ -141,7 +141,7 @@
    "shift_px_max": 54.1,
    "shift_seat_max": 0.82,
    "aligned": false,
-   "ms": 1249.7,
+   "ms": 2875.0,
    "error_seat_max": 0.0007,
    "error_px_max": 0.07,
    "pass": true
@@ -161,7 +161,7 @@
    "shift_px_max": 54.1,
    "shift_seat_max": 0.82,
    "aligned": false,
-   "ms": 1216.5,
+   "ms": 1840.5,
    "error_seat_max": 0.0007,
    "error_px_max": 0.06,
    "pass": true
@@ -181,7 +181,7 @@
    "shift_px_max": 54.1,
    "shift_seat_max": 0.82,
    "aligned": false,
-   "ms": 1202.7,
+   "ms": 1523.0,
    "error_seat_max": 0.0003,
    "error_px_max": 0.04,
    "pass": true
@@ -201,7 +201,7 @@
    "shift_px_max": 28.8,
    "shift_seat_max": 0.208,
    "aligned": false,
-   "ms": 1265.4,
+   "ms": 1402.4,
    "error_seat_max": 0.0005,
    "error_px_max": 0.08,
    "pass": true
@@ -221,7 +221,7 @@
    "shift_px_max": 28.9,
    "shift_seat_max": 0.208,
    "aligned": false,
-   "ms": 1024.7,
+   "ms": 2145.8,
    "error_seat_max": 0.0008,
    "error_px_max": 0.11,
    "pass": true
@@ -241,7 +241,7 @@
    "shift_px_max": 28.8,
    "shift_seat_max": 0.208,
    "aligned": false,
-   "ms": 976.0,
+   "ms": 2724.5,
    "error_seat_max": 0.0008,
    "error_px_max": 0.12,
    "pass": true
@@ -261,7 +261,7 @@
    "shift_px_max": 68.7,
    "shift_seat_max": 0.714,
    "aligned": false,
-   "ms": 1052.5,
+   "ms": 1829.2,
    "error_seat_max": 0.0009,
    "error_px_max": 0.08,
    "pass": true
@@ -281,7 +281,7 @@
    "shift_px_max": 68.8,
    "shift_seat_max": 0.713,
    "aligned": false,
-   "ms": 1044.7,
+   "ms": 1751.4,
    "error_seat_max": 0.0013,
    "error_px_max": 0.1,
    "pass": true
@@ -301,7 +301,7 @@
    "shift_px_max": 68.8,
    "shift_seat_max": 0.714,
    "aligned": false,
-   "ms": 959.0,
+   "ms": 1735.9,
    "error_seat_max": 0.0002,
    "error_px_max": 0.03,
    "pass": true
@@ -321,7 +321,7 @@
    "shift_px_max": 174.6,
    "shift_seat_max": 2.198,
    "aligned": false,
-   "ms": 971.5,
+   "ms": 2223.0,
    "error_seat_max": 0.0011,
    "error_px_max": 0.12,
    "pass": true
@@ -341,7 +341,7 @@
    "shift_px_max": 174.6,
    "shift_seat_max": 2.196,
    "aligned": false,
-   "ms": 968.6,
+   "ms": 1865.2,
    "error_seat_max": 0.0016,
    "error_px_max": 0.15,
    "pass": true
@@ -361,7 +361,7 @@
    "shift_px_max": 174.6,
    "shift_seat_max": 2.198,
    "aligned": false,
-   "ms": 938.2,
+   "ms": 1936.6,
    "error_seat_max": 0.0011,
    "error_px_max": 0.11,
    "pass": true
@@ -381,7 +381,7 @@
    "shift_px_max": 210.3,
    "shift_seat_max": 2.816,
    "aligned": false,
-   "ms": 985.9,
+   "ms": 1858.6,
    "error_seat_max": 0.001,
    "error_px_max": 0.13,
    "pass": true
@@ -401,7 +401,7 @@
    "shift_px_max": 210.1,
    "shift_seat_max": 2.816,
    "aligned": false,
-   "ms": 881.9,
+   "ms": 1644.1,
    "error_seat_max": 0.0015,
    "error_px_max": 0.19,
    "pass": true
@@ -421,7 +421,7 @@
    "shift_px_max": 210.0,
    "shift_seat_max": 2.816,
    "aligned": false,
-   "ms": 1114.0,
+   "ms": 2033.7,
    "error_seat_max": 0.0017,
    "error_px_max": 0.17,
    "pass": true
@@ -441,7 +441,7 @@
    "shift_px_max": 0.0,
    "shift_seat_max": 0.0,
    "aligned": true,
-   "ms": 931.1,
+   "ms": 2095.5,
    "error_seat_max": 0.0001,
    "error_px_max": 0.02,
    "pass": true
@@ -461,7 +461,7 @@
    "shift_px_max": 0.1,
    "shift_seat_max": 0.0,
    "aligned": true,
-   "ms": 892.7,
+   "ms": 2020.3,
    "error_seat_max": 0.0004,
    "error_px_max": 0.08,
    "pass": true
@@ -481,7 +481,7 @@
    "shift_px_max": 0.1,
    "shift_seat_max": 0.0,
    "aligned": true,
-   "ms": 972.1,
+   "ms": 1488.1,
    "error_seat_max": 0.0004,
    "error_px_max": 0.07,
    "pass": true
@@ -501,7 +501,7 @@
    "shift_px_max": 14.4,
    "shift_seat_max": 0.218,
    "aligned": false,
-   "ms": 861.3,
+   "ms": 1421.1,
    "error_seat_max": 0.0005,
    "error_px_max": 0.05,
    "pass": true
@@ -521,7 +521,7 @@
    "shift_px_max": 14.4,
    "shift_seat_max": 0.218,
    "aligned": false,
-   "ms": 829.1,
+   "ms": 1348.3,
    "error_seat_max": 0.0005,
    "error_px_max": 0.06,
    "pass": true
@@ -541,7 +541,7 @@
    "shift_px_max": 14.5,
    "shift_seat_max": 0.218,
    "aligned": false,
-   "ms": 845.7,
+   "ms": 1361.6,
    "error_seat_max": 0.0005,
    "error_px_max": 0.06,
    "pass": true
@@ -561,7 +561,7 @@
    "shift_px_max": 54.1,
    "shift_seat_max": 0.82,
    "aligned": false,
-   "ms": 784.9,
+   "ms": 1405.6,
    "error_seat_max": 0.0005,
    "error_px_max": 0.06,
    "pass": true
@@ -581,7 +581,7 @@
    "shift_px_max": 54.1,
    "shift_seat_max": 0.82,
    "aligned": false,
-   "ms": 773.7,
+   "ms": 1653.0,
    "error_seat_max": 0.0007,
    "error_px_max": 0.07,
    "pass": true
@@ -601,7 +601,7 @@
    "shift_px_max": 54.1,
    "shift_seat_max": 0.82,
    "aligned": false,
-   "ms": 943.6,
+   "ms": 1454.3,
    "error_seat_max": 0.0003,
    "error_px_max": 0.03,
    "pass": true
@@ -621,7 +621,7 @@
    "shift_px_max": 28.8,
    "shift_seat_max": 0.208,
    "aligned": false,
-   "ms": 798.3,
+   "ms": 1494.9,
    "error_seat_max": 0.0006,
    "error_px_max": 0.09,
    "pass": true
@@ -641,7 +641,7 @@
    "shift_px_max": 28.8,
    "shift_seat_max": 0.208,
    "aligned": false,
-   "ms": 935.5,
+   "ms": 1302.6,
    "error_seat_max": 0.0008,
    "error_px_max": 0.11,
    "pass": true
@@ -661,7 +661,7 @@
    "shift_px_max": 28.9,
    "shift_seat_max": 0.209,
    "aligned": false,
-   "ms": 837.9,
+   "ms": 1133.1,
    "error_seat_max": 0.0011,
    "error_px_max": 0.14,
    "pass": true
@@ -681,7 +681,7 @@
    "shift_px_max": 68.8,
    "shift_seat_max": 0.714,
    "aligned": false,
-   "ms": 868.3,
+   "ms": 1365.7,
    "error_seat_max": 0.0006,
    "error_px_max": 0.05,
    "pass": true
@@ -701,7 +701,7 @@
    "shift_px_max": 68.7,
    "shift_seat_max": 0.714,
    "aligned": false,
-   "ms": 1005.6,
+   "ms": 2124.2,
    "error_seat_max": 0.0009,
    "error_px_max": 0.07,
    "pass": true
@@ -721,7 +721,7 @@
    "shift_px_max": 68.8,
    "shift_seat_max": 0.715,
    "aligned": false,
-   "ms": 1011.7,
+   "ms": 1398.7,
    "error_seat_max": 0.0003,
    "error_px_max": 0.06,
    "pass": true
@@ -741,7 +741,7 @@
    "shift_px_max": 174.4,
    "shift_seat_max": 2.197,
    "aligned": false,
-   "ms": 1264.6,
+   "ms": 1497.4,
    "error_seat_max": 0.0014,
    "error_px_max": 0.16,
    "pass": true
@@ -761,7 +761,7 @@
    "shift_px_max": 174.4,
    "shift_seat_max": 2.196,
    "aligned": false,
-   "ms": 1015.6,
+   "ms": 1217.2,
    "error_seat_max": 0.002,
    "error_px_max": 0.18,
    "pass": true
@@ -781,7 +781,7 @@
    "shift_px_max": 174.5,
    "shift_seat_max": 2.198,
    "aligned": false,
-   "ms": 1066.1,
+   "ms": 1204.1,
    "error_seat_max": 0.0014,
    "error_px_max": 0.15,
    "pass": true
@@ -801,7 +801,7 @@
    "shift_px_max": 210.3,
    "shift_seat_max": 2.816,
    "aligned": false,
-   "ms": 1071.2,
+   "ms": 1251.1,
    "error_seat_max": 0.0012,
    "error_px_max": 0.15,
    "pass": true
@@ -821,7 +821,7 @@
    "shift_px_max": 210.2,
    "shift_seat_max": 2.816,
    "aligned": false,
-   "ms": 970.9,
+   "ms": 1587.8,
    "error_seat_max": 0.0012,
    "error_px_max": 0.08,
    "pass": true
@@ -841,7 +841,7 @@
    "shift_px_max": 210.2,
    "shift_seat_max": 2.816,
    "aligned": false,
-   "ms": 930.0,
+   "ms": 2650.5,
    "error_seat_max": 0.0016,
    "error_px_max": 0.1,
    "pass": true
