@@ -35,7 +35,7 @@ DEFAULTS = {
     "gate": 0.6,              # max distance shoulders -> anchor, in seat widths
     "max_size_ratio": 1.25,   # shoulder width / seat width above this = too near the camera for this seat
     "max_below_desk": 1.6,    # box bottom this far (seat widths) below the desk's near edge = standing in front
-    "max_speed": 0.35,        # body widths per second above this = walking / moving, not sitting still
+    "max_speed": 0.6,         # body widths per second above this = walking / moving, not sitting still
     "min_kp_conf": 0.35,
 }
 _BIG = 1e6

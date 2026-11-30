@@ -308,6 +308,37 @@ def test_packet_sizes():
         return f"snapshot {len(snap)} bytes, one seat changed {len(one)} bytes, 31 seats changed at once {len(many)} bytes"
 
 
+def test_a_detector_for_the_other_room_switches_the_backend():
+    """The 3-seat room's detector connects to a backend serving the 4-seat room."""
+    os.environ["DETECTOR_TOKEN"] = TOKEN
+    backend.hub = backend.Hub(backend.load_layout(), backend.load_known_layouts())
+    with TestClient(backend.app) as c:
+        assert set(c.get("/health").json()["rooms"]) >= {"classroom-1", "classroom-3seat"}
+        with c.websocket_connect("/ws/seats") as v:
+            assert v.receive_json()["room"] == "classroom-1"
+            with detector(c, "live") as d4:                         # the 4-seat detector, with some states
+                d4.send_json({"type": "delta", "changes": {"L2-3": 1}})
+                v.receive_json(), v.receive_json()                  # status live, delta
+                with c.websocket_connect("/ws/detector", headers=AUTH) as d3:
+                    d3.send_json({"type": "hello", "v": 1, "room": "classroom-3seat"})
+                    w = d3.receive_json()
+                    assert w["type"] == "welcome" and w["room"] == "classroom-3seat" and w["seats"] == 30, w
+                    snap = v.receive_json()                         # viewers are told: new room, nothing known yet
+                    assert snap["type"] == "snapshot" and snap["room"] == "classroom-3seat", snap
+                    assert len(snap["seats"]) == 30 and snap["updated"] is None and snap["detector"] == "offline"
+                    assert c.get("/api/layout").json()["seats_per_bench"] == 3
+                    assert closed_with(d4) == 4000                 # the old room's detector was replaced
+                    d3.send_json({"type": "delta", "changes": {"L5-3": 2}})
+                    d3.send_json({"type": "delta", "changes": {"L2-4": 1}})   # a seat only the 4-seat room has
+                    assert d3.receive_json()["type"] == "error"
+                    delta = v.receive_json()
+                    assert delta["type"] == "delta" and delta["changes"] == {"L5-3": 2} and delta["seq"] == snap["seq"] + 1
+        with c.websocket_connect("/ws/detector", headers=AUTH) as bad:  # unknown rooms are still refused
+            bad.send_json({"type": "hello", "v": 1, "room": "another-room"})
+            assert bad.receive_json()["type"] == "error" and closed_with(bad) == 1008
+        assert backend.hub.room == "classroom-3seat"
+
+
 def main():
     import threading
 

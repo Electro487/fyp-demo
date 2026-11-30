@@ -45,3 +45,8 @@ clips/
 
 # Test photos (personal pictures): the tests read them from disk, they are never committed
 images/
+
+# Demo and viewer output (can be hundreds of MB, shows people; re-make with tools/visualize_clip.py)
+results/demo_*/
+results/viz_*/
+results/tmp_*/

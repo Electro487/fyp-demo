@@ -15,7 +15,9 @@ Environment:
     DETECTOR_TOKEN   required. The detector must send it; without it nothing can write.
     PORT             default 8000 (Railway sets it).
     HOST             default 0.0.0.0 (all network interfaces).
-    LAYOUT_PATH      optional. Default config/layout.json.
+    LAYOUT_PATH      optional. Default config/layout.json: the room served at start.
+                     Every config/layout_*.json next to it is known too; a detector
+                     that says hello for one of those rooms switches the backend to it.
     MAX_VIEWERS      optional. Default 500.
 """
 from __future__ import annotations
@@ -67,17 +69,34 @@ def _parse(raw: str) -> tuple[dict | None, str | None]:
 class Hub:
     """Current seat states plus the connected viewers. Everything runs on the event loop."""
 
-    def __init__(self, layout: dict):
+    def __init__(self, layout: dict, known: dict | None = None):
+        self.known = dict(known or {})  # room id -> layout: every room a detector may switch to
+        self.known.setdefault(layout["room"]["id"], layout)
+        self.seq = 0                    # goes up by one with every change packet sent to viewers
+        self.detector = "offline"       # offline | starting | live | camera_lost | misaligned
+        self._use(layout)
+        self.detector_ws: WebSocket | None = None
+        self.viewers: dict[WebSocket, asyncio.Queue] = {}
+        self.packets_out = 0
+
+    def _use(self, layout: dict) -> None:
         self.layout = layout
         self.room = layout["room"]["id"]
         self.seat_ids = [s["id"] for s in layout["seats"]]
         self.seats = {s: 0 for s in self.seat_ids}
-        self.seq = 0                    # goes up by one with every change packet sent to viewers
         self.updated_ms = None          # time of the last seat change (None: no detector has sent anything yet)
-        self.detector = "offline"       # offline | starting | live | camera_lost | misaligned
-        self.detector_ws: WebSocket | None = None
-        self.viewers: dict[WebSocket, asyncio.Queue] = {}
-        self.packets_out = 0
+
+    def switch_room(self, room: str) -> None:
+        """A detector for another known room has connected: serve that room from now on.
+
+        The seats start unknown (updated None) and viewers get a fresh snapshot with the
+        new room id, which tells them to fetch /api/layout again.
+        """
+        log.info("switching room: %s -> %s", self.room, room)
+        self._use(self.known[room])
+        self.detector = "offline"
+        self.seq += 1
+        self.broadcast(self.snapshot())
 
     # ---- packets ---------------------------------------------------------------
     def snapshot(self) -> dict:
@@ -124,21 +143,25 @@ class Hub:
             log.info("detector: %s", state)
             self.broadcast({"type": "status", "detector": state, "ts": now_ms()})
 
-    def hello_error(self, msg: dict) -> str | None:
+    def hello_error(self, msg: dict, any_known_room: bool = False) -> str | None:
         if msg.get("v", PROTOCOL_VERSION) != PROTOCOL_VERSION:
             return f"this backend speaks protocol version {PROTOCOL_VERSION}, the detector {msg.get('v')!r}"
-        if msg.get("room") != self.room:
-            return f"this backend serves room {self.room!r}, the detector says {msg.get('room')!r}"
+        room = msg.get("room")
+        if any_known_room and room in self.known:
+            return None
+        if room != self.room:
+            rooms = ", ".join(repr(r) for r in self.known) if any_known_room else repr(self.room)
+            return f"this backend serves room {rooms}, the detector says {room!r}"
         return None
 
-    def check_hello(self, raw: str) -> str | None:
-        """The first packet of a detector connection. Returns an error text, or None if it was fine."""
+    def check_hello(self, raw: str) -> tuple[str | None, str | None]:
+        """The first packet of a detector connection: (error text or None, the room it asks for)."""
         msg, err = _parse(raw)
         if err:
-            return err
+            return err, None
         if msg["type"] != "hello":
-            return f"the first packet must be a hello, not {msg['type']!r}"
-        return self.hello_error(msg)
+            return f"the first packet must be a hello, not {msg['type']!r}", None
+        return self.hello_error(msg, any_known_room=True), msg.get("room")
 
     def handle(self, raw: str) -> str | None:
         """One packet from the detector, after its hello. Returns an error text, or None if it was fine."""
@@ -187,12 +210,24 @@ async def _send_quietly(ws: WebSocket, packet: dict) -> None:
         pass
 
 
-def load_layout() -> dict:
-    with open(LAYOUT_PATH, "r", encoding="utf-8") as f:
+def load_layout(path: Path = LAYOUT_PATH) -> dict:
+    with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-hub = Hub(load_layout())
+def load_known_layouts() -> dict:
+    """room id -> layout, for config/layout_*.json next to the default layout."""
+    out = {}
+    for p in sorted(LAYOUT_PATH.parent.glob("layout_*.json")):
+        try:
+            lay = load_layout(p)
+            out[lay["room"]["id"]] = lay
+        except (OSError, ValueError, KeyError) as e:
+            log.warning("ignoring %s: %s", p.name, e)
+    return out
+
+
+hub = Hub(load_layout(), load_known_layouts())
 app = FastAPI(title="Seat occupancy backend", version=str(PROTOCOL_VERSION))
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
 if not os.environ.get("DETECTOR_TOKEN"):
@@ -205,13 +240,13 @@ if not os.environ.get("DETECTOR_TOKEN"):
 @app.get("/health")
 async def health():
     return {"status": "ok", "service": "seat-backend", "protocol": PROTOCOL_VERSION, "room": hub.room,
-            "seats": len(hub.seat_ids), "detector": hub.detector, "viewers": len(hub.viewers), "seq": hub.seq,
+            "rooms": list(hub.known), "seats": len(hub.seat_ids), "detector": hub.detector, "viewers": len(hub.viewers), "seq": hub.seq,
             "token_configured": bool(os.environ.get("DETECTOR_TOKEN"))}
 
 
 @app.get("/api/layout")
 async def layout():
-    """The room: seat ids, benches, rows. Fetch once, then draw the seat map from it."""
+    """The room: seat ids, benches, rows. Fetch it again whenever a snapshot names another room."""
     return hub.layout
 
 
@@ -272,8 +307,9 @@ async def detector(ws: WebSocket):
     await ws.accept()
     # The first packet must be a hello for this room. Until then this connection
     # changes nothing, not even a detector that is already connected.
+    room = None
     try:
-        error = hub.check_hello(await asyncio.wait_for(ws.receive_text(), timeout=DETECTOR_TIMEOUT_S))
+        error, room = hub.check_hello(await asyncio.wait_for(ws.receive_text(), timeout=DETECTOR_TIMEOUT_S))
     except asyncio.TimeoutError:
         error = f"no hello within {DETECTOR_TIMEOUT_S:g} s"
     except Exception:                               # gone (or sent binary) before saying hello
@@ -288,6 +324,8 @@ async def detector(ws: WebSocket):
     if previous is not None:                        # e.g. the detector reconnected over a dead link
         await _close_quietly(previous, 4000, "replaced by a newer detector connection")
     log.info("detector connected")
+    if room != hub.room:                            # a detector for the other room: follow it
+        hub.switch_room(room)
     # The detector's status stays what it was until the detector reports one (right
     # after its snapshot), so viewers never see "live" before the states are right.
     await ws.send_text(json.dumps({"type": "welcome", "v": PROTOCOL_VERSION, "room": hub.room,

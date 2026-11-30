@@ -48,3 +48,35 @@ def shoulder_width(p: Person, min_kp_conf: float = 0.35):
     if ls[2] < min_kp_conf or rs[2] < min_kp_conf:
         return None
     return float(np.hypot(ls[0] - rs[0], ls[1] - rs[1]))
+
+
+def merge_same_person(persons: list[Person], max_shift: float = 0.35, min_kp_conf: float = 0.35) -> list[Person]:
+    """Drop second detections of the same person, keeping the more confident one.
+
+    The pose model sometimes reports one seated student twice: a tight box, and a tall
+    box that also takes in the legs under the desk. The two overlap too little for the
+    model's own box filter, but their shoulders are the same points. Without this, the
+    copy is matched to the next free seat (seen on a real class clip: a seat one row
+    nearer shown OCCUPIED for 6 s). Two detections are the same person when BOTH
+    shoulders lie within max_shift shoulder widths of each other. Neighbours on a bench
+    sit at least about one shoulder width apart, so they are never merged.
+    """
+    keep: list[Person] = []
+    for p in sorted(persons, key=lambda q: -q.conf):
+        if p.kpts is not None and any(_same_shoulders(p, k, max_shift, min_kp_conf) for k in keep):
+            continue
+        keep.append(p)
+    return keep
+
+
+def _same_shoulders(a: Person, b: Person, max_shift: float, min_kp_conf: float) -> bool:
+    if b.kpts is None:
+        return False
+    wa, wb = shoulder_width(a, min_kp_conf), shoulder_width(b, min_kp_conf)
+    if not wa or not wb:
+        return False
+    limit = max_shift * min(wa, wb)
+    for k in (KP_LSHOULDER, KP_RSHOULDER):
+        if np.hypot(a.kpts[k][0] - b.kpts[k][0], a.kpts[k][1] - b.kpts[k][1]) > limit:
+            return False
+    return True

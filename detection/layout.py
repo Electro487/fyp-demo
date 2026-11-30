@@ -63,6 +63,28 @@ def load_layout(path=None) -> Layout:
         return Layout(json.load(f))
 
 
+def layout_files() -> list[Path]:
+    """Every room layout the project knows: config/layout.json (the default) and config/layout_*.json."""
+    return [LAYOUT_PATH] + sorted(p for p in LAYOUT_PATH.parent.glob("layout_*.json") if p != LAYOUT_PATH)
+
+
+def find_layout(which=None) -> Layout:
+    """A layout by room id ("classroom-3seat"), short name ("3seat"), or file path. None = the default."""
+    if which is None or str(which) == "":
+        return load_layout()
+    p = Path(str(which))
+    if p.suffix == ".json" and (p.exists() or (ROOT / p).exists()):
+        return load_layout(p if p.exists() else ROOT / p)
+    known = []
+    for f in layout_files():
+        lay = load_layout(f)
+        short = f.stem[len("layout_"):] if f.stem.startswith("layout_") else "default"
+        known.append(f"{lay.room['id']} ({f.name})")
+        if str(which) in (lay.room["id"], short, f.name, f.stem):
+            return lay
+    raise ValueError(f"no room layout {which!r}; known: {', '.join(known)}")
+
+
 def make_layout(room_id="classroom-1", room_name="Class Room", columns=("L", "R"), rows=4, per_bench=4) -> dict:
     """Build the logical layout dict (used once to create config/layout.json)."""
     benches, seats = [], []
@@ -77,8 +99,8 @@ def make_layout(room_id="classroom-1", room_name="Class Room", columns=("L", "R"
         "room": {"id": room_id, "name": room_name},
         "about": [
             "Seen from the camera at the front of the room, looking at the students.",
-            "Columns: L = left in the picture, R = right. Rows: 1 = front (nearest the camera), 4 = back.",
-            "pos: 1..4 from picture-left to picture-right along the bench.",
+            f"Columns: L = left in the picture, R = right. Rows: 1 = front (nearest the camera), {rows} = back.",
+            f"pos: 1..{per_bench} from picture-left to picture-right along the bench.",
             "The order of 'seats' is fixed: a seat's index in this list never changes.",
         ],
         "states": {"0": "VACANT", "1": "OCCUPIED", "2": "ITEM"},
@@ -163,7 +185,11 @@ class Calibration:
 
     def __init__(self, data: dict, layout: Layout | None = None, path: str | Path | None = None):
         self.data = data
-        self.layout = layout or load_layout()
+        # The calibration names the room it was made for, so a 3-seat room's calibration
+        # brings the 3-seat layout with it.
+        self.layout = layout or find_layout(data.get("layout"))
+        if self.layout.room["id"] != data.get("layout", self.layout.room["id"]):
+            raise ValueError(f"calibration is for room {data.get('layout')!r}, not {self.layout.room['id']!r}")
         self.path = Path(path) if path else None
         self.frame_size = tuple(data["frame_size"])
         self.rule = {**DEFAULT_ANCHOR_RULE, **data.get("anchor_rule", {})}

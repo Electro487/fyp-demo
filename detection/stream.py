@@ -371,6 +371,8 @@ class ImageSource(LatestFrameSource):
 
 
 def _make(spec) -> LatestFrameSource:
+    if isinstance(spec, LatestFrameSource):          # already built (e.g. a looping video file)
+        return spec
     if isinstance(spec, int) or (isinstance(spec, str) and spec.isdigit()):
         return OpenCVSource(int(spec))
     s = str(spec)

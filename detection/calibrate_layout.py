@@ -1,9 +1,14 @@
 """Mark where the benches are in the camera picture.
 
 You click the 4 corners of each bench's DESK TOP, in any order. The tool splits the
-bench into its 4 seats and works out the rest. 8 benches = 32 clicks.
+bench into its seats and works out the rest.
+
+Two rooms are known: the default (config/layout.json: 2 x 4 benches, 4 seats each) and
+--layout 3seat (config/layout_3seat.json: 2 x 5 benches, 3 seats each). The calibration
+remembers its room, so the detector, backend and website follow it automatically.
 
   venv\\Scripts\\python.exe detection\\calibrate_layout.py                  (live phone stream)
+  venv\\Scripts\\python.exe detection\\calibrate_layout.py --layout 3seat   (the 3-seat room)
   venv\\Scripts\\python.exe detection\\calibrate_layout.py --image f.jpg   (a saved frame)
   venv\\Scripts\\python.exe detection\\calibrate_layout.py --edit          (fix single benches)
 
@@ -29,7 +34,7 @@ import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
 from detection.layout import (CALIBRATION_PATH, Calibration, Layout, calibration_from_pixels,  # noqa: E402
-                              load_calibration, load_layout, order_quad, seat_geometry, DEFAULT_ANCHOR_RULE)
+                              find_layout, load_calibration, load_layout, order_quad, seat_geometry, DEFAULT_ANCHOR_RULE)
 
 MARGIN = 0.12        # clickable grey border around the picture, as a fraction of its width
 MAX_VIEW = (1400, 820)
@@ -224,9 +229,12 @@ def main():
     ap.add_argument("--edit", action="store_true", help="start from the existing calibration in --out")
     ap.add_argument("--points", help="no window: read {bench: 4 pixel points} from this JSON file")
     ap.add_argument("--note", default="")
+    ap.add_argument("--layout", default=None,
+                    help="which room: '3seat' (config/layout_3seat.json) or a room id / file; default config/layout.json (4 seats per bench)")
     args = ap.parse_args()
 
-    layout = load_layout()
+    layout = find_layout(args.layout)
+    print(f"room layout: {layout.room['id']} ({len(layout.benches)} benches, {len(layout.seats)} seats)")
     out = Path(args.out)
     frame = cv2.imread(args.image) if args.image else None
     if args.image and frame is None:

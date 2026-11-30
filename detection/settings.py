@@ -39,7 +39,7 @@ DEFAULTS = {
         "gate": 0.6,
         "max_size_ratio": 1.25,
         "max_below_desk": 1.6,
-        "max_speed": 0.35,
+        "max_speed": 0.6,               # body widths per second; 0.35 hid a fidgeting, half-hidden back-row student on a real clip
     },
     # Timing of the seat states (detection/state.py). All in seconds.
     "logic": {

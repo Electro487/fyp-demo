@@ -31,6 +31,17 @@ All packets are JSON text messages. Times (`ts`, `updated`) are milliseconds sin
   | 1    | `OCCUPIED` | a person sits there             |
   | 2    | `ITEM`     | a bag is there, nobody sits     |
 
+## Two rooms
+
+The backend knows every room in `config/layout.json` (the 4-seat room, `classroom-1`,
+served at start) and `config/layout_*.json` (`classroom-3seat`: 2 x 5 benches, 3 seats
+each). A calibration names its room, and the detector says that room in its hello. When
+a detector for the other known room connects, the backend switches to it: every viewer
+gets a new snapshot with the new `room`, all seats unknown (`updated: null`), status
+`offline` until the detector reports. **A viewer that sees a snapshot for a room other
+than the layout it drew must fetch `GET /api/layout` again and redraw.** Unknown rooms
+are still refused.
+
 ## Detector status
 
 Every snapshot has a `detector` field, and `status` packets announce changes.

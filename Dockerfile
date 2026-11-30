@@ -13,7 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py .
 COPY backend/ backend/
-COPY config/layout.json config/layout.json
+COPY config/layout.json config/layout_3seat.json config/
 
 EXPOSE 8000
 # main.py reads PORT (set by Railway) itself, so no shell is needed to expand it.

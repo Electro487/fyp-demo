@@ -1,0 +1,288 @@
+{
+ "version": 1,
+ "room": {
+  "id": "classroom-3seat",
+  "name": "Class Room (3 seats per bench)"
+ },
+ "about": [
+  "Seen from the camera at the front of the room, looking at the students.",
+  "Columns: L = left in the picture, R = right. Rows: 1 = front (nearest the camera), 5 = back.",
+  "pos: 1..3 from picture-left to picture-right along the bench.",
+  "The order of 'seats' is fixed: a seat's index in this list never changes."
+ ],
+ "states": {
+  "0": "VACANT",
+  "1": "OCCUPIED",
+  "2": "ITEM"
+ },
+ "columns": [
+  "L",
+  "R"
+ ],
+ "rows": 5,
+ "seats_per_bench": 3,
+ "benches": [
+  {
+   "id": "L1",
+   "column": "L",
+   "row": 1
+  },
+  {
+   "id": "L2",
+   "column": "L",
+   "row": 2
+  },
+  {
+   "id": "L3",
+   "column": "L",
+   "row": 3
+  },
+  {
+   "id": "L4",
+   "column": "L",
+   "row": 4
+  },
+  {
+   "id": "L5",
+   "column": "L",
+   "row": 5
+  },
+  {
+   "id": "R1",
+   "column": "R",
+   "row": 1
+  },
+  {
+   "id": "R2",
+   "column": "R",
+   "row": 2
+  },
+  {
+   "id": "R3",
+   "column": "R",
+   "row": 3
+  },
+  {
+   "id": "R4",
+   "column": "R",
+   "row": 4
+  },
+  {
+   "id": "R5",
+   "column": "R",
+   "row": 5
+  }
+ ],
+ "seats": [
+  {
+   "id": "L1-1",
+   "bench": "L1",
+   "column": "L",
+   "row": 1,
+   "pos": 1
+  },
+  {
+   "id": "L1-2",
+   "bench": "L1",
+   "column": "L",
+   "row": 1,
+   "pos": 2
+  },
+  {
+   "id": "L1-3",
+   "bench": "L1",
+   "column": "L",
+   "row": 1,
+   "pos": 3
+  },
+  {
+   "id": "L2-1",
+   "bench": "L2",
+   "column": "L",
+   "row": 2,
+   "pos": 1
+  },
+  {
+   "id": "L2-2",
+   "bench": "L2",
+   "column": "L",
+   "row": 2,
+   "pos": 2
+  },
+  {
+   "id": "L2-3",
+   "bench": "L2",
+   "column": "L",
+   "row": 2,
+   "pos": 3
+  },
+  {
+   "id": "L3-1",
+   "bench": "L3",
+   "column": "L",
+   "row": 3,
+   "pos": 1
+  },
+  {
+   "id": "L3-2",
+   "bench": "L3",
+   "column": "L",
+   "row": 3,
+   "pos": 2
+  },
+  {
+   "id": "L3-3",
+   "bench": "L3",
+   "column": "L",
+   "row": 3,
+   "pos": 3
+  },
+  {
+   "id": "L4-1",
+   "bench": "L4",
+   "column": "L",
+   "row": 4,
+   "pos": 1
+  },
+  {
+   "id": "L4-2",
+   "bench": "L4",
+   "column": "L",
+   "row": 4,
+   "pos": 2
+  },
+  {
+   "id": "L4-3",
+   "bench": "L4",
+   "column": "L",
+   "row": 4,
+   "pos": 3
+  },
+  {
+   "id": "L5-1",
+   "bench": "L5",
+   "column": "L",
+   "row": 5,
+   "pos": 1
+  },
+  {
+   "id": "L5-2",
+   "bench": "L5",
+   "column": "L",
+   "row": 5,
+   "pos": 2
+  },
+  {
+   "id": "L5-3",
+   "bench": "L5",
+   "column": "L",
+   "row": 5,
+   "pos": 3
+  },
+  {
+   "id": "R1-1",
+   "bench": "R1",
+   "column": "R",
+   "row": 1,
+   "pos": 1
+  },
+  {
+   "id": "R1-2",
+   "bench": "R1",
+   "column": "R",
+   "row": 1,
+   "pos": 2
+  },
+  {
+   "id": "R1-3",
+   "bench": "R1",
+   "column": "R",
+   "row": 1,
+   "pos": 3
+  },
+  {
+   "id": "R2-1",
+   "bench": "R2",
+   "column": "R",
+   "row": 2,
+   "pos": 1
+  },
+  {
+   "id": "R2-2",
+   "bench": "R2",
+   "column": "R",
+   "row": 2,
+   "pos": 2
+  },
+  {
+   "id": "R2-3",
+   "bench": "R2",
+   "column": "R",
+   "row": 2,
+   "pos": 3
+  },
+  {
+   "id": "R3-1",
+   "bench": "R3",
+   "column": "R",
+   "row": 3,
+   "pos": 1
+  },
+  {
+   "id": "R3-2",
+   "bench": "R3",
+   "column": "R",
+   "row": 3,
+   "pos": 2
+  },
+  {
+   "id": "R3-3",
+   "bench": "R3",
+   "column": "R",
+   "row": 3,
+   "pos": 3
+  },
+  {
+   "id": "R4-1",
+   "bench": "R4",
+   "column": "R",
+   "row": 4,
+   "pos": 1
+  },
+  {
+   "id": "R4-2",
+   "bench": "R4",
+   "column": "R",
+   "row": 4,
+   "pos": 2
+  },
+  {
+   "id": "R4-3",
+   "bench": "R4",
+   "column": "R",
+   "row": 4,
+   "pos": 3
+  },
+  {
+   "id": "R5-1",
+   "bench": "R5",
+   "column": "R",
+   "row": 5,
+   "pos": 1
+  },
+  {
+   "id": "R5-2",
+   "bench": "R5",
+   "column": "R",
+   "row": 5,
+   "pos": 2
+  },
+  {
+   "id": "R5-3",
+   "bench": "R5",
+   "column": "R",
+   "row": 5,
+   "pos": 3
+  }
+ ]
+}

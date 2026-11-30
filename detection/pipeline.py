@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from detection.assign import assign_items, assign_people, blocked_seats
 from detection.engine import Engine
 from detection.layout import Calibration
+from detection.people import merge_same_person
 from detection.settings import load_settings
 from detection.state import SeatStates
 from detection.tracker import Tracker
@@ -79,7 +80,7 @@ class SeatPipeline:
     def _observe(self, frame, t, run_items: bool, use_motion: bool):
         self._prepare(frame)
         t0 = time.perf_counter()
-        persons = self.engine.persons(frame, self.roi)
+        persons = merge_same_person(self.engine.persons(frame, self.roi))
         t1 = time.perf_counter()
         speeds = tracks = None
         if use_motion:

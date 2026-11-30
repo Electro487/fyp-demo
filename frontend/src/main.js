@@ -66,6 +66,7 @@ function buildMap() {
   $('room-name').textContent = layout.room?.name || layout.room?.id || 'Classroom';
   const columns = $('columns');
   columns.innerHTML = '';
+  for (const id of Object.keys(seatEls)) delete seatEls[id];
   for (const col of layout.columns) {
     const colEl = document.createElement('div');
     colEl.className = 'column';
@@ -86,6 +87,8 @@ function buildMap() {
       benchEl.append(label);
       const seatRow = document.createElement('div');
       seatRow.className = 'bench-seats';
+      const perBench = layout.seats_per_bench || layout.seats.filter((s) => s.bench === bench.id).length;
+      seatRow.style.gridTemplateColumns = `repeat(${perBench}, minmax(0, 1fr))`;
       layout.seats
         .filter((s) => s.bench === bench.id)
         .sort((a, b) => a.pos - b.pos)
@@ -185,6 +188,12 @@ function connect() {
     let p;
     try { p = JSON.parse(ev.data); } catch { return; }
     if (p.type === 'snapshot') {
+      if (layout && p.room && p.room !== layout.room?.id) {
+        // The backend now serves another room (the detector for the other classroom
+        // connected): fetch its layout, rebuild the map, then take this snapshot.
+        switchRoom();
+        return;
+      }
       seq = p.seq;
       seats = { ...p.seats };
       updated = p.updated ?? null;
@@ -220,6 +229,18 @@ function connect() {
   };
 
   ws.onerror = () => { /* onclose follows */ };
+}
+
+let switching = false;
+async function switchRoom() {
+  if (switching) return;
+  switching = true;
+  const old = ws;
+  old.onmessage = null;            // ignore the old room's packets from here on
+  layout = await loadLayout();
+  buildMap();
+  switching = false;
+  old.close();                     // reconnect: the fresh snapshot is for the new room
 }
 
 // ---- start ----

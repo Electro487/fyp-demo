@@ -1,4 +1,24 @@
-# Deploying the backend to Railway
+# Deploying the backend
+
+## Current: Render (since 2026-11-28; Railway expired)
+
+- Service `https://fyp-demo-70f8.onrender.com`: Render → New → Web Service → this GitHub
+  repo, branch `feature/32-seats`, **Language: Docker** (uses the `Dockerfile`, leave the
+  build and start commands empty), Health Check Path `/health`, environment variable
+  `DETECTOR_TOKEN` = the same value as in the local `.env`. Do not set `PORT`.
+- Every push to that branch redeploys. The website (`frontend/`, Vercel,
+  `https://fyp-demo-five.vercel.app`) also deploys on push and points at Render by default.
+- Check: `curl.exe https://fyp-demo-70f8.onrender.com/health` → `"status":"ok"`,
+  `"token_configured":true`, `"rooms"` lists both rooms. Latency:
+  `venv\Scripts\python.exe tools\measure_latency.py --url wss://fyp-demo-70f8.onrender.com`
+  (only while the real detector is off).
+- Free plan: sleeps after ~15 min without traffic; open `/health` a minute before a demo.
+- The detector reads the address from `config/settings.json` (`backend.ws_url`).
+
+The Railway notes below are kept for reference; the steps 1, 5 and 6 (token, tests,
+troubleshooting table) apply to Render the same way.
+
+## Old: Railway
 
 Only the backend goes to Railway: a small web server that relays seat states. The
 detector (camera, models) keeps running on the laptop in the classroom and connects

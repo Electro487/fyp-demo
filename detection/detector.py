@@ -39,7 +39,7 @@ from detection.layout import CALIBRATION_PATH, load_calibration  # noqa: E402
 from detection.pipeline import SeatPipeline  # noqa: E402
 from detection.settings import load_settings  # noqa: E402
 from detection.state import STATE_CODE  # noqa: E402
-from detection.stream import open_source  # noqa: E402
+from detection.stream import VideoFileSource, open_source  # noqa: E402
 from detection.winperf import keep_fast  # noqa: E402
 
 
@@ -304,6 +304,7 @@ def main():
     ap.add_argument("--max-fps", type=float, default=None, help="process at most this many frames per second (0 = no limit)")
     ap.add_argument("--seconds", type=float, default=None, help="stop after this many seconds")
     ap.add_argument("--device", default=None, help="'cpu' or a GPU index")
+    ap.add_argument("--loop", action="store_true", help="play a video file over and over (demos with a short clip)")
     args = ap.parse_args()
 
     st = load_settings(args.settings)
@@ -315,6 +316,10 @@ def main():
     source = args.source if args.source is not None else st["stream"]["urls"]
     if not source:
         sys.exit("No video source. Put the phone's stream URL in config/settings.json (stream.urls) or pass --source.")
+    if args.loop:
+        if not (isinstance(source, str) and Path(source).is_file()):
+            sys.exit("--loop works with a video file only")
+        source = VideoFileSource(source, loop=True)
     try:
         src = open_source(source)
     except ConnectionError as e:

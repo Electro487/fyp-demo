@@ -18,7 +18,13 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
   seat positions 1-4 from image-left to image-right. Seat id = `L2-3` etc.
 - Backend sends only small change packets over a persistent WebSocket, a full
   snapshot when a viewer connects, no video. The detector needs an auth token.
-- Not now: 3D/2D seat map, booking, multi-room. Keep the packet format documented.
+- Not now: booking, 3D view, more than the two known rooms. Keep the packet format documented.
+- (2026-11-30) The viva may be in either of two rooms: 4 seats per bench (2 x 4 benches,
+  `config/layout.json`, room `classroom-1`) or 3 seats per bench (2 x 5 benches,
+  `config/layout_3seat.json`, room `classroom-3seat`). Both must work without changing
+  anything on Render.
+- (2026-11-28) Never commit or push without being asked; keep this file updated after
+  every change (see `CLAUDE.md`).
 - Accuracy first, then speed. Low latency to remote viewers.
 
 ## Environment facts (checked 2026-11-16)
@@ -52,25 +58,128 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 - [x] **Step 8 — Transport + backend.** Persistent WebSocket, change-only packets,
   snapshot on connect, detector auth token, backend reads the 32-seat layout from
   config, protocol doc, latency script. Railway fix or exact instructions.
-- [ ] **Step 9 — Field test on real video.** Needs the user's recording. Not started.
+- [x] **Step 8b — Render + new website.** Railway expired: backend moved to Render, new
+  2D seat-map page on Vercel, home demos through the whole chain (2026-11-28/29).
+- [x] **Step 8c — Two rooms + first real clip.** 3-seat room layout with automatic room
+  switching, per-frame pipeline viewer, two fixes found on a real class clip (2026-11-30).
+- [ ] **Step 9 — Field test on real video from a MOUNTED phone.** Partly started: one
+  hand-held clip tested (step 8c). Still needs a mounted, longer recording.
 
-## Current status
+## Current status (2026-11-30)
 
-**Next action:** both need the user.
-1. **Deploy the backend** (user's Railway account, and a push): follow `DEPLOY.md`.
-   Then `venv\Scripts\python.exe tools\measure_latency.py --url wss://fyp-demo-production-5c42.up.railway.app`
-   gives the real network delay (`results/step8_latency/remote.json`); add it to the
-   step 8 log.
-2. **Step 9 — field test.** Needs a real clip: phone mounted in the classroom,
-   `venv\Scripts\python.exe tools\record_clip.py --seconds 180 --out clips\class_test1.mp4`
-   while people sit down, leave, leave bags. Then calibrate on that view
-   (`detection\calibrate_layout.py`), write a truth file in the `results/step6_sim/truth.json`
-   format, run `tools\eval_sequence.py` on it, and settle the step 6 hard case
-   (standing at a seat) with `PersonInfo.below` / `assign.max_below_desk`.
+**Live system:**
+- Backend on Render: `https://fyp-demo-70f8.onrender.com` (free plan: sleeps after ~15 min
+  idle, first request then takes up to a minute; open `/health` before a demo). Token:
+  `DETECTOR_TOKEN` set on Render and in the local `.env` (same value).
+- Website on Vercel: `https://fyp-demo-five.vercel.app` (deploys from the GitHub repo; it
+  currently shows branch `feature/32-seats`). Root directory `frontend`.
+- Detector runs on the laptop; `config/settings.json` points it at Render.
+- Render and Vercel deploy on push. **Uncommitted right now:** everything from step 8c
+  (two rooms, fixes, viewer tool, `--loop`, `CLAUDE.md`, this file). Render will refuse a
+  3-seat detector until that is pushed.
+
+**Next action (needs the user):**
+1. Commit and push step 8c (user's decision; suggest the command, do not run it).
+2. Confirm the 3-seat room: is it really 5 benches per side x 3 seats? (Guessed from the
+   video; the nearest row may be cut off.) If not, regenerate `config/layout_3seat.json`
+   with `make_layout(...)` in `detection/layout.py`.
+3. At college (either room): phone mounted front corner ~2.3 m, IP Webcam at 1920x1080,
+   phone and laptop on the same Wi-Fi (college IPs seen: phone `10.21.7.22`, laptop
+   `10.21.7.69`; reachable). The phone IP goes in the command, no file edit or push needed:
+   - `venv\Scripts\python.exe detection\calibrate_layout.py --source http://PHONE-IP:8080/video`
+     (add `--layout 3seat` in the 3-seat room) -> `config/calibration.json`
+   - `venv\Scripts\python.exe detection\detector.py --source http://PHONE-IP:8080/video`
+   - record a longer clip for tuning:
+     `venv\Scripts\python.exe tools\record_clip.py --source http://PHONE-IP:8080/video --seconds 300 --out clips\class_test1.mp4`
+4. Field-test the known hard case (person standing at an empty seat) on mounted footage.
+
+**Demos at home** (no camera): commands in the step 8b log below.
 
 ## Log
 
 (Each finished step adds an entry here: what was built, test numbers, decisions.)
+
+### Step 8c — done (2026-11-30): two rooms, real clip, viewer tool
+
+Why: the user does not know whether the viva is in the 4-seat or the 3-seat room, and
+recorded two short real clips (`images/class_vid1.mp4` 6.7 s, `images/class_vid2.mp4`
+13.8 s, 848x478, hand-held, camera at the front looking to the back wall). The 3-seat
+room has 5 benches per side (nearest one partly cut off), 3 chairs per bench.
+
+Built:
+- `config/layout_3seat.json` (room `classroom-3seat`, 2 x 5 benches x 3 = 30 seats).
+  `detection/layout.py`: `find_layout()` / `layout_files()`; a calibration loads the layout
+  of the room it names (its `"layout"` field). `make_layout` text is generic.
+- `detection/calibrate_layout.py --layout 3seat`.
+- Backend (`backend/main.py`): knows `config/layout.json` + every `config/layout_*.json`.
+  A detector hello for another known room switches the backend to that room: viewers get a
+  new snapshot (new `room`, all seats 0, `updated: null`, status `offline`). Unknown rooms
+  are still refused. `/health` lists `rooms`. Dockerfile copies both layout files.
+- Website (`frontend/src/main.js`): seats per bench from the layout (3 or 4 columns); a
+  snapshot for another room makes it fetch `/api/layout`, redraw and reconnect.
+- `PROTOCOL.md`: "Two rooms" section.
+- `tools/visualize_clip.py`: per frame a 4-panel picture (camera / calibration / what the
+  model saw in this frame, with skeletons and seat matches / smoothed result) + seat map +
+  reasons in text, plus `panels.mp4` and `viewer.html` (slider, play). Output `results/<name>/`.
+- `detection/detector.py --loop`: play a video file over and over (short demo clips).
+- `CLAUDE.md`: rules for every session (read/update this file, no auto commit/push).
+
+Test calibration (not for live use): `config/calibration.class_vid2.json` (3-seat room),
+corners placed by eye from a pixel grid on the 6 s frame (`images/class_vid2_frame6s.png`,
+points in `tests/class_vid2_points.json`).
+
+Two bugs found on the real clip, fixed:
+1. **One person counted twice.** The pose model gave a seated student a tight box and a
+   tall box (legs under the desk); they overlap little, so NMS kept both, with the same
+   shoulders. The copy was matched to a free seat one row nearer (R2-1 OCCUPIED 6.4-12.8 s,
+   nobody there). Fix: `detection/people.py: merge_same_person` (both shoulders within 0.35
+   shoulder widths -> keep the more confident one), called in `SeatPipeline._observe`.
+2. **Half-hidden, fidgeting back-row student never counted.** Box ~40 px wide, the shoulder
+   point jitters and leans -> speed above `assign.max_speed` 0.35 -> "moving", evidence
+   ignored. Fix: `max_speed` 0.35 -> 0.6 body widths/s (walking is about 2).
+
+Results on `class_vid2.mp4` from 1 s, camera check off (hand-held):
+`venv\Scripts\python.exe tools\visualize_clip.py --video images\class_vid2.mp4 --calibration config\calibration.class_vid2.json --name viz_class_vid2 --no-align --start 1`
+- 3.0 s R3-1 + R3-2 OCCUPIED (two students) ✓; 4.2 s R4-1 OCCUPIED (student behind) ✓;
+  6.0 s L2-3 ITEM (bag) ✓; 7.1 s R4-2 OCCUPIED and 9.8 s R4-1 VACANT (the student behind
+  leaned over: one person on 2 seats for 2.7 s); the man who walks in and stands in the
+  aisle at the end gets no seat ✓. No false seat.
+- With the camera check ON the whole clip is held: hand-held drift 8-36 px while seats are
+  25-40 px wide. A mounted phone is required. `class_vid1.mp4` moves up to 55 px: unusable.
+- Low resolution (848x478) makes back-row seats tiny: stream and record at 1920x1080.
+
+Regression checks after the two fixes: simulated clip (`tools\eval_sequence.py`) identical to
+step 6 (16/16 changes, walker 100 %, stander 100 %, only the known hard case wrong);
+`tools\test_seat_accuracy.py` 1371/1376 = 99.64 % (unchanged); `test_logic` 22/22,
+`test_layout` 9/9, `test_stream` 7/7, `test_backend` 14/14 (new room-switch test),
+`test_transport` 7/7, `test_alignment` 42/42.
+End to end on this laptop: local backend (starts as the 4-seat room) + detector with the
+3-seat calibration (`--loop`, camera check off) -> backend switched to `classroom-3seat`,
+the website showed the 30-seat map live (3 occupied, 1 bag, 26 free).
+NOT tested: a page that is already open while the room switches, in a real browser (the
+backend side is tested); Render with this code (not pushed yet).
+
+### Step 8b — done (2026-11-28/29): Render, new website, home demos
+
+- Railway expired. Backend deployed on **Render** (Web Service, Docker runtime, branch
+  `feature/32-seats`, health check `/health`, env `DETECTOR_TOKEN`). URL
+  `https://fyp-demo-70f8.onrender.com`. `config/settings.json` `backend.ws_url` =
+  `wss://fyp-demo-70f8.onrender.com/ws/detector`. Remote latency
+  (`results/step8_latency/remote.json`): 200 changes to 5 viewers, 0 lost, detector -> viewer
+  median 80 ms, 95 % under 85 ms.
+- New website (replaces the old 3-seat 3D page, which spoke the old protocol): `frontend/`
+  is a 2D seat map built from `/api/layout`, live from `/ws/seats` (snapshot, numbered
+  deltas, reconnect, faded "last known" seats when the detector is not live, counts, dark
+  mode, phone layout). Backend address: `?backend=` in the URL, `VITE_BACKEND_URL`,
+  localhost, else Render. Vercel `https://fyp-demo-five.vercel.app` serves it. three.js removed.
+- Home demos through detector -> Render -> website, all correct:
+  - AI class photo: `venv\Scripts\python.exe detection\detector.py --source "images\aeb6d06a-8bd5-427e-ae50-4d2545d0aa70.png" --calibration config\calibration.ai_test.json --headless` -> 25 occupied, 2 bags, 5 free.
+  - Real empty room + bag: `--source "images\WhatsApp Image 2026-11-16 at 5.59.20 PM (3).jpeg" --calibration config\calibration.real_photo3.json` -> L3-3 bag, rest free.
+  - Half-full fake class made with `tools/scene_sim.py` (`results/demo_partial/partial_class.png`,
+    truth next to it) with `calibration.ai_test.json` -> 32/32 right.
+- Only one detector may write at a time: stop a demo before starting the real one.
+- Booking does not exist (viewers are read-only). Phone stream at college checked from
+  the laptop (`http://10.21.7.22:8080/video`, 1920x1080 frame received).
 
 ### Step 8 — done (2026-11-18), on this computer only (Railway not deployed)
 
