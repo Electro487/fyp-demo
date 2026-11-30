@@ -17,35 +17,29 @@
 
   <!-- Scroll captions: shown while progress p is between data-from and data-to -->
   <div class="captions" aria-live="polite">
-    <section class="cap" data-from="0" data-to="0.2">
+    <section class="cap" data-from="0" data-to="0.18">
       <h1>Where can I sit?</h1>
       <p>A camera watches the classroom and finds every free seat, live.</p>
       <span class="hint">Scroll &darr;</span>
     </section>
-    <section class="cap" data-from="0.24" data-to="0.56">
-      <h2>One building, four floors</h2>
+    <section class="cap" data-from="0.2" data-to="0.42">
+      <h2>One building, three floors</h2>
       <p>The floors come together as you scroll.</p>
     </section>
-    <section class="cap" data-from="0.66" data-to="1.01">
-      <h2>Floor 3 has the camera</h2>
-      <p>This is the room the system watches.</p>
-      <button class="btn" id="enter" type="button">Look inside</button>
-      <span class="hint">or click the lit floor</span>
+    <section class="cap" data-from="0.47" data-to="0.63">
+      <h2>Ground floor</h2>
+      <p>The camera is on the ground floor.</p>
     </section>
-  </div>
-
-  <!-- Shown after zooming into the room -->
-  <div class="room-ui" id="room-ui" hidden>
-    <div class="room-card">
-      <h2>Classroom, floor 3</h2>
-      <p>2 columns &times; 4 benches &times; 4 seats. The camera is at the front-left corner.
-        This 3D room is only a preview; the seat states are on the live map.</p>
-      <div class="row">
-        <a class="btn" id="open-live" href="live.html">Open live seat map</a>
-        <button class="btn ghost" id="back" type="button">Back</button>
-      </div>
-      <span class="hint">or click the room</span>
-    </div>
+    <section class="cap" data-from="0.66" data-to="0.86">
+      <h2 id="room-label">This room</h2>
+      <p>One phone camera in the front corner watches every seat in this room.</p>
+    </section>
+    <section class="cap" data-from="0.88" data-to="1.01">
+      <h2>See the seats</h2>
+      <a class="btn" id="open-room" href="live.html">Open the room &rarr;</a>
+      <span class="hint">or keep scrolling</span>
+      <span class="hold" aria-hidden="true"><span class="hold-bar" id="hold-bar"></span></span>
+    </section>
   </div>
 
   <div class="scroller" id="scroller" aria-hidden="true"></div>

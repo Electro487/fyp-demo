@@ -31,7 +31,7 @@ body.locked { overflow: hidden; }
 }
 
 /* Tall empty block: scrolling through it drives the animation (0..1). */
-.scroller { height: 500vh; }
+.scroller { height: 600vh; }
 
 .bar {
   position: fixed;
@@ -90,34 +90,27 @@ body.locked { overflow: hidden; }
 .cap p { color: var(--muted); margin: 0 0 14px; line-height: 1.45; }
 .hint { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
 
-.room-ui {
-  position: fixed;
-  left: 16px; right: 16px; bottom: 24px;
-  z-index: 6;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
+/* Fills while the user holds the scroll at the very end; full = the room opens. */
+.hold {
+  display: block;
+  width: 140px;
+  height: 3px;
+  margin: 10px auto 0;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
 }
-.room-ui[hidden] { display: none; }
-.room-card {
-  pointer-events: auto;
-  max-width: 460px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 16px 18px;
-  backdrop-filter: blur(10px);
-  animation: rise 0.4s ease-out;
+.hold-bar {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
 }
-.room-card h2 { margin: 0 0 6px; font-size: 1.2rem; }
-.room-card p { margin: 0 0 12px; color: var(--muted); line-height: 1.45; font-size: 0.92rem; }
-.room-card .row { display: flex; gap: 10px; flex-wrap: wrap; }
-
-@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 .nojs { position: fixed; inset: 40% 16px auto; text-align: center; }
 .nojs a { color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
-  .cap, .room-card { transition: none; animation: none; }
+  .cap { transition: none; }
 }
