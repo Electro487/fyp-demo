@@ -269,3 +269,14 @@ h1 { margin: 0; font-size: 1.6rem; letter-spacing: -0.01em; }
 @media (prefers-reduced-motion: reduce) {
   .seat.flash, .badge .dot { animation: none !important; }
 }
+
+/* Link back to the 3D building intro (index.html). */
+.back-link {
+  display: inline-block;
+  font-size: 0.85rem;
+  color: inherit;
+  opacity: 0.7;
+  text-decoration: none;
+  margin-bottom: 4px;
+}
+.back-link:hover { opacity: 1; text-decoration: underline; }

@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview"
   },
-  "dependencies": {},
+  "dependencies": {
+    "three": "0.170.0"
+  },
   "devDependencies": {
     "vite": "^5.1.4"
   }

@@ -5,45 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Seat Sense</title>
   <meta name="description" content="Live seat occupancy for the classroom, from the camera." />
-  <link rel="stylesheet" href="./src/style.css" />
+  <link rel="stylesheet" href="./src/intro.css" />
 </head>
 <body>
-  <main class="page">
-    <header class="top">
-      <div>
-        <h1>Seat Sense</h1>
-        <p class="room" id="room-name">Classroom</p>
-      </div>
-      <div class="badges">
-        <span class="badge" id="conn-badge" data-kind="wait"><span class="dot"></span><span id="conn-text">Connecting…</span></span>
-        <span class="badge" id="det-badge" data-kind="wait"><span class="dot"></span><span id="det-text">Detector: …</span></span>
-      </div>
-    </header>
+  <canvas id="stage" aria-hidden="true"></canvas>
 
-    <section class="stats" aria-label="Seat counts">
-      <div class="stat free"><span class="num" id="n-free">–</span><span class="lbl">Free</span></div>
-      <div class="stat occ"><span class="num" id="n-occ">–</span><span class="lbl">Occupied</span></div>
-      <div class="stat item"><span class="num" id="n-item">–</span><span class="lbl">Bag only</span></div>
+  <header class="bar">
+    <span class="brand">Seat Sense</span>
+    <a class="btn ghost" id="skip" href="live.html">Live seat map &rarr;</a>
+  </header>
+
+  <!-- Scroll captions: shown while progress p is between data-from and data-to -->
+  <div class="captions" aria-live="polite">
+    <section class="cap" data-from="0" data-to="0.2">
+      <h1>Where can I sit?</h1>
+      <p>A camera watches the classroom and finds every free seat, live.</p>
+      <span class="hint">Scroll &darr;</span>
     </section>
-
-    <p class="notice" id="notice" hidden></p>
-
-    <section class="room-map" aria-label="Seat map">
-      <div class="edge back">Back of the room</div>
-      <div class="columns" id="columns"></div>
-      <div class="edge front">Front · camera side</div>
+    <section class="cap" data-from="0.24" data-to="0.56">
+      <h2>One building, four floors</h2>
+      <p>The floors come together as you scroll.</p>
     </section>
+    <section class="cap" data-from="0.66" data-to="1.01">
+      <h2>Floor 3 has the camera</h2>
+      <p>This is the room the system watches.</p>
+      <button class="btn" id="enter" type="button">Look inside</button>
+      <span class="hint">or click the lit floor</span>
+    </section>
+  </div>
 
-    <footer class="foot">
-      <div class="legend">
-        <span><i class="sw s0"></i>Free</span>
-        <span><i class="sw s1"></i>Occupied</span>
-        <span><i class="sw s2"></i>Bag, nobody sitting</span>
-        <span><i class="sw su"></i>Unknown</span>
+  <!-- Shown after zooming into the room -->
+  <div class="room-ui" id="room-ui" hidden>
+    <div class="room-card">
+      <h2>Classroom, floor 3</h2>
+      <p>2 columns &times; 4 benches &times; 4 seats. The camera is at the front-left corner.
+        This 3D room is only a preview; the seat states are on the live map.</p>
+      <div class="row">
+        <a class="btn" id="open-live" href="live.html">Open live seat map</a>
+        <button class="btn ghost" id="back" type="button">Back</button>
       </div>
-      <p class="updated" id="updated">Last change: –</p>
-    </footer>
-  </main>
-  <script type="module" src="./src/main.js"></script>
+      <span class="hint">or click the room</span>
+    </div>
+  </div>
+
+  <div class="scroller" id="scroller" aria-hidden="true"></div>
+
+  <noscript><p class="nojs">This page needs JavaScript. <a href="live.html">Open the live seat map</a>.</p></noscript>
+  <script type="module" src="./src/intro.js"></script>
 </body>
 </html>

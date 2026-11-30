@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seat Sense</title>
+  <meta name="description" content="Live seat occupancy for the classroom, from the camera." />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <div>
+        <a class="back-link" href="./">&larr; Building view</a>
+        <h1>Seat Sense</h1>
+        <p class="room" id="room-name">Classroom</p>
+      </div>
+      <div class="badges">
+        <span class="badge" id="conn-badge" data-kind="wait"><span class="dot"></span><span id="conn-text">Connecting…</span></span>
+        <span class="badge" id="det-badge" data-kind="wait"><span class="dot"></span><span id="det-text">Detector: …</span></span>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Seat counts">
+      <div class="stat free"><span class="num" id="n-free">–</span><span class="lbl">Free</span></div>
+      <div class="stat occ"><span class="num" id="n-occ">–</span><span class="lbl">Occupied</span></div>
+      <div class="stat item"><span class="num" id="n-item">–</span><span class="lbl">Bag only</span></div>
+    </section>
+
+    <p class="notice" id="notice" hidden></p>
+
+    <section class="room-map" aria-label="Seat map">
+      <div class="edge back">Back of the room</div>
+      <div class="columns" id="columns"></div>
+      <div class="edge front">Front · camera side</div>
+    </section>
+
+    <footer class="foot">
+      <div class="legend">
+        <span><i class="sw s0"></i>Free</span>
+        <span><i class="sw s1"></i>Occupied</span>
+        <span><i class="sw s2"></i>Bag, nobody sitting</span>
+        <span><i class="sw su"></i>Unknown</span>
+      </div>
+      <p class="updated" id="updated">Last change: –</p>
+    </footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
