@@ -22,5 +22,9 @@ current status, the next action, and a dated log of everything done so far.
 - Detector (laptop): `detection/detector.py`; calibration tool `detection/calibrate_layout.py`.
 - Backend (Render, `https://fyp-demo-70f8.onrender.com`): `backend/main.py`, `Dockerfile`.
 - Website (Vercel, `https://fyp-demo-five.vercel.app`): `frontend/` (Vite, plain JS).
+  `index.html` + `src/intro.js` = 3D scroll intro of the college building (three.js);
+  `live.html` + `src/main.js` = live 2D seat map. The full website plan (intro -> inside
+  3D room -> login -> admin -> history) is in `PROGRESS.md`, section "Website plan".
+  Browser test: `tools/test_intro_page.mjs`.
 - Rooms: `config/layout.json` (4 seats per bench) and `config/layout_3seat.json`.
 - Packet format: `PROTOCOL.md`. Deploying: `DEPLOY.md`.

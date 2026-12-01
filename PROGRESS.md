@@ -18,7 +18,8 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
   seat positions 1-4 from image-left to image-right. Seat id = `L2-3` etc.
 - Backend sends only small change packets over a persistent WebSocket, a full
   snapshot when a viewer connects, no video. The detector needs an auth token.
-- Not now: booking, 3D view, more than the two known rooms. Keep the packet format documented.
+- Not now: booking, more than the two known rooms. Keep the packet format documented.
+- (2026-11-30 / 12-01) 3D is back as a website front door: see "Website plan" below.
 - (2026-11-30) The viva may be in either of two rooms: 4 seats per bench (2 x 4 benches,
   `config/layout.json`, room `classroom-1`) or 3 seats per bench (2 x 5 benches,
   `config/layout_3seat.json`, room `classroom-3seat`). Both must work without changing
@@ -26,6 +27,45 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 - (2026-11-28) Never commit or push without being asked; keep this file updated after
   every change (see `CLAUDE.md`).
 - Accuracy first, then speed. Low latency to remote viewers.
+
+## Website plan (the user's vision, 2026-11-30 / 12-01)
+
+The website is a scroll story that ends in the app. Built so far: part 1 (branch
+`feature/scroll-intro`). Parts 2-5 are ideas agreed in chat, NOT built yet.
+
+1. **Intro page (`frontend/index.html`, built).** Public, no login. A simple 3D model of
+   the real college block ("ING block", photos shown in chat, not in the repo): L-shaped,
+   **3 floors** + roof band, white with green panels, 3 tall blue glass strips, external
+   stair on the right. Kept simple on purpose: each floor is just **rooms seen from
+   outside / above** (floor tiles + partition walls), no furniture.
+   - Scroll: the floor slices come together while the building turns -> the **ground
+     floor** is picked (floors above go see-through) -> **one room** on it lights up
+     (the camera classroom) -> "Open the room" button, or keep scrolling to the very end
+     and it opens by itself.
+   - **Which room is the real one is not known yet**: `REAL_ROOM` in `src/intro.js`
+     (placeholder `G-R2`; room ids and rectangles are in `ROOMS_COMMON`). Change it once
+     the user knows. The 1st floor has an open space at the front (behind the balcony)
+     running back to the stairs inside, plus rooms - modelled roughly, "not perfect".
+   - "Live seat map →" button on every stage skips the story.
+   - Later maybe: replace the code-made building with a Blender `.glb` (one object per
+     floor + roof; see the comment at the top of `intro.js`).
+2. **Inside view of the room (NOT built).** The page "Open the room" leads to. A 3D view
+   of the classroom from inside where the chairs are coloured live (free / occupied /
+   bag) from the WebSocket, built from `/api/layout` so the 3-seat room works too. Keep
+   the 2D map (`live.html`) as a toggle / fallback. Until it exists, `NEXT_PAGE` in
+   `intro.js` = `live.html`.
+3. **Login / register (NOT built).** Before the inside view: not logged in -> login /
+   register; logged in -> straight in. Render's free plan has no permanent disk, so users
+   must live in a hosted service (Supabase auth, recommended) or our own login in
+   `backend/main.py` + a hosted Postgres. A one-click "Demo login" for the viva.
+   Open questions for the user: who may view (anyone / college emails only), which provider.
+4. **Admin page (NOT built).** Detector online / offline, active room, camera-moved
+   warnings, last update. Admin role only.
+5. **Occupancy history (NOT built).** Backend stores every change in the database ->
+   charts (busiest hours, average free seats) for the report's evaluation chapter.
+
+Warning given to the user: step 9 (mounted-phone field test) is the core of the project
+and still open; the website work should not push it too close to the viva.
 
 ## Environment facts (checked 2026-11-16)
 
@@ -36,6 +76,8 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 - `websockets` 17.1 is installed (used for the detector client).
 - No `gh`, no `railway` CLI, Docker daemon not running.
 - `images/` is NOT committed (it has personal photos). Tests read it from disk.
+- `layout/` (photos of the college block: first / ground / second floor, outside areas) is
+  in `.gitignore` too (added 2026-12-01); it is local reference material for the 3D intro.
 
 ## Steps
 
@@ -62,6 +104,8 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
   2D seat-map page on Vercel, home demos through the whole chain (2026-11-28/29).
 - [x] **Step 8c — Two rooms + first real clip.** 3-seat room layout with automatic room
   switching, per-frame pipeline viewer, two fixes found on a real class clip (2026-11-30).
+- [x] **Step 8d — Scroll intro with a 3D building** (branch `feature/scroll-intro`,
+  2026-11-30). Sample building made in code; Blender model later.
 - [ ] **Step 9 — Field test on real video from a MOUNTED phone.** Partly started: one
   hand-held clip tested (step 8c). Still needs a mounted, longer recording.
 
@@ -74,11 +118,20 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 - Website on Vercel: `https://fyp-demo-five.vercel.app` (deploys from the GitHub repo; it
   currently shows branch `feature/32-seats`). Root directory `frontend`.
 - Detector runs on the laptop; `config/settings.json` points it at Render.
-- Render and Vercel deploy on push. **Uncommitted right now:** everything from step 8c
-  (two rooms, fixes, viewer tool, `--loop`, `CLAUDE.md`, this file). Render will refuse a
-  3-seat detector until that is pushed.
+- Render and Vercel deploy on push. Step 8c is committed on `feature/32-seats` (9138941);
+  if it is not pushed yet, Render will refuse a 3-seat detector until it is.
+
+**Branches:** `feature/32-seats` = step 8c committed (9138941). `feature/scroll-intro`
+(made from it): the user committed intro version 2 as `a9df282 basic 3d view page` (not
+pushed, no upstream); version 3 (3 floors, rooms, auto-open, back-cache fix), the browser
+test and these notes are **uncommitted** on top. Vercel builds whatever branch it is set
+to; the intro only goes live once that branch is pushed and selected (or merged).
 
 **Next action (needs the user):**
+0. Website (see "Website plan"): look at the scroll intro (`cd frontend`, `npm run dev`,
+   open the address it prints) and say what to change; tell which ground-floor room has
+   the camera (`REAL_ROOM`); decide whether to commit it. Next to build, when the user
+   says so: part 2 (inside 3D view with live seat colours), then part 3 (login).
 1. Commit and push step 8c (user's decision; suggest the command, do not run it).
 2. Confirm the 3-seat room: is it really 5 benches per side x 3 seats? (Guessed from the
    video; the nearest row may be cut off.) If not, regenerate `config/layout_3seat.json`
@@ -98,6 +151,67 @@ Python: always use `venv\Scripts\python.exe` from the repo root.
 ## Log
 
 (Each finished step adds an entry here: what was built, test numbers, decisions.)
+
+### Step 8d — done (2026-11-30 / 12-01): scroll intro with a 3D building (branch `feature/scroll-intro`)
+
+Why: the user wants a cinematic front page in front of the app (see "Website plan" at the
+top). Went through three versions in chat; this entry describes the current one.
+History: (1) 2026-11-30 generic 4-floor glass box, click floor -> zoom into a furnished
+static classroom -> click -> live map. (2) 2026-12-01 modelled on the college block photo.
+(3) 2026-12-01 user: keep it simple - 3 floors, rooms seen from outside only, ground floor
+is the real one, one of its rooms lights up, button or scroll-to-end opens the next page.
+The in-page zoom, room furniture, "Back"/Escape and `?zoom=1` were removed in (3).
+
+Built (all in `frontend/`):
+- `index.html` = the intro; the live seat map moved unchanged to `live.html` (got a
+  "← Building view" link, style in `src/style.css`). `vite.config.js` builds both pages.
+- `src/intro.js` (three.js 0.170.0, exact version in `package.json`) + `src/intro.css`.
+  Building made in code, modelled on the college block: L-shaped (wing R 24 x 13 m with
+  3 tall blue glass strips; wing L 12 x 27 m, green), 3 floors of 3.6 m + a roof band
+  piece. Ground floor: open entrance on columns in front of wing L. 1st floor: balcony
+  with glass railing and the open space behind it back to the inner stair core. 2nd floor:
+  green wall, AC units, block sign. Leaning green column (ground + 1st), green right end
+  with an external zig-zag stair. Glass strips, column and stair are cut per floor so they
+  line up when stacked. Inside: rooms only (tiles + partition walls with door gaps,
+  corridor in wing R, stair core with steps); ids `G-R1..R3`, `G-L1..L3`, `1-..`, `2-..`
+  (`2-L4`, `2-L5` extra on the top floor).
+  - Constants at the top: `FLOORS` 3, `REAL_FLOOR` 0, `REAL_ROOM` 'G-R2' (PLACEHOLDER),
+    `NEXT_PAGE` 'live.html', room rectangles `ROOMS_COMMON` / `ROOMS_TOP_EXTRA`.
+  - Scroll: 0-0.42 assemble + turn; 0.45-0.62 ground floor picked (teal outline, floors
+    above see-through); 0.62-0.80 room glows (tile, frame, light, phone camera marker),
+    outer walls of the ground floor fade, camera moves above the room's front; 0.88-1
+    "Open the room →" button. Captions per stage (the room caption shows the room id).
+  - Auto-open: holding at the very end (p >= 0.985) for 0.9 s opens `NEXT_PAGE` (a bar
+    fills). Only armed after the user was above p 0.95 in this visit, so Back from the
+    next page (scroll restored at the end) does not bounce forward again.
+  - Clicking the lit room opens `NEXT_PAGE`; clicking the building earlier jumps to p 0.9.
+  - "Live seat map →" top right on every stage. `?backend=` is passed on.
+  - Test hook: `?p=0.8` fixes the progress (no auto-open then).
+  - Draws only when something moved; reduced motion respected; without WebGL the buttons
+    still work. Blender later: see the comment at the top of `intro.js`.
+- `tools/test_intro_page.mjs`: drives headless Chrome over the DevTools protocol (how to
+  run it is at the top of the file; click positions assume 1280x800 and room G-R2).
+
+Tests (version 3):
+- `npm run build` OK: intro JS ~480 kB (~123 kB gzipped, mostly three.js).
+- `tools/test_intro_page.mjs` against `vite preview`, 1280x800: **13/13 pass**: start
+  stage, both links keep `?backend=`, early click jumps to the lit room without opening,
+  click on the lit room opens `live.html?backend=...`, live page has the seat map and the
+  back link, mouse-wheel to the end auto-opens, Back returns and stays, scrolling up and
+  down again auto-opens, stopping at p 0.9 does not open, the button opens.
+- Screenshots checked by eye at p = 0, 0.25, 0.44, 0.6, 0.72, 0.95 (room view pulled back
+  after the first look: it was too close and cluttered by the see-through floors).
+
+Bugs found by the browser test and fixed:
+1. A click in the gap between two floating floors did not count as "on the building".
+2. Back button + the browser's back/forward cache: the page came back with `leaving = true`
+   kept, so nothing (scroll end, room click) could open the next page any more. Now reset
+   on `pageshow`.
+
+NOT tested: a real phone (headless Chrome cannot go below ~500 px wide); touch scrolling
+and auto-open on a phone (the mobile address bar changes the page height); Safari/iOS;
+speed on a weak phone (software rendering was used here); Vercel serving `live.html`
+(needs a push). Which room is really the camera room is unknown (placeholder G-R2).
 
 ### Step 8c — done (2026-11-30): two rooms, real clip, viewer tool
 

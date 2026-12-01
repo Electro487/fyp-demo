@@ -50,3 +50,6 @@ images/
 results/demo_*/
 results/viz_*/
 results/tmp_*/
+
+# Reference photos of the college block (used to model the 3D intro; personal pictures, kept local)
+layout/
